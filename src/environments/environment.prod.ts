@@ -1,11 +1,8 @@
-// Production environment
-// TODO: Vercel/hosting pe backend deploy karne ke baad neeche wala URL
-//       apne live backend ke URL se badal dein, e.g.
-//       baseURL: 'https://your-backend.vercel.app/pos/'
+// Production environment — deployed backend
 export const environment = {
   production: true,
 
-  baseURL: 'http://localhost:5000/pos/',
+  baseURL: 'https://demo-pos-backend-ten.vercel.app/pos/',
 
   firebase: {
     apiKey: "AIzaSyDkVZSuW5ZjdbrXWeYbjNWlmNwPnx4Li08",
