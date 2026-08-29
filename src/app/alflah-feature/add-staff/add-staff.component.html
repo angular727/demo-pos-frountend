@@ -1,0 +1,99 @@
+<div class="container-fluid p-3">
+    <div class="card w-100 shadow-lg border-0">
+      <!-- Card Header with Title and Close Button -->
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold mb-0">Add Staff</h2>
+        <button class="btn btn-close btn-light" (click)="closeModal()"></button>
+      </div>
+  
+      <div class="card-body">
+        <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()">
+          <!-- Row for Employee Name and Phone -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="name">Staff Name</label>
+              <input
+                type="text"
+                id="name"
+                class="form-control"
+                formControlName="name"
+                placeholder="Enter Staff Name"
+              />
+              <small *ngIf="employeeForm.get('name')?.invalid && employeeForm.get('name')?.touched" class="text-danger">
+                Staff name is required.
+              </small>
+            </div>
+  
+            <div class="col-md-6 mb-3">
+              <label for="phone">Phone Number</label>
+              <input
+                type="number"
+                id="phone"
+                class="form-control"
+                formControlName="phone"
+                placeholder="03001234567"
+              />
+              <small *ngIf="employeeForm.get('phone')?.invalid && employeeForm.get('phone')?.touched" class="text-danger">
+                Phone number is required.
+              </small>
+            </div>
+          </div>
+  
+          <!-- Row for Salary and Designation -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="salary">Salary</label>
+              <input
+                type="number"
+                id="salary"
+                class="form-control"
+                formControlName="salary"
+                placeholder="Enter Salary Amount"
+              />
+              <small *ngIf="employeeForm.get('salary')?.invalid && employeeForm.get('salary')?.touched" class="text-danger">
+                Salary is required.
+              </small>
+            </div>
+  
+            <div class="col-md-6 mb-3">
+              <label for="designation">Designation</label>
+              <input
+                type="text"
+                id="designation"
+                class="form-control"
+                formControlName="designation"
+                placeholder="Enter Designation"
+              />
+              <small *ngIf="employeeForm.get('designation')?.invalid && employeeForm.get('designation')?.touched" class="text-danger">
+                Designation is required.
+              </small>
+            </div>
+
+              <div class="col-md-6 mb-3">
+              <label for="designation">Status</label>
+              <select
+                id="status"
+                class="form-control"
+                formControlName="status"
+              >
+                <option value="active" selected >Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+              <small *ngIf="employeeForm.get('status')?.invalid && employeeForm.get('status')?.touched" class="text-danger">
+                Status is required.
+              </small>
+          
+            </div>
+          </div>
+  
+          <!-- Submit Button -->
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="employeeForm.invalid">
+             {{ editMode ? 'Update' : 'Submit' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  

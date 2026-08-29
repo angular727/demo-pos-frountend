@@ -1,0 +1,36 @@
+
+
+<div class="container-fluid p-2">
+    <div class="row me-2 mt-2">
+      <div class="text-end">
+        <button class="btn btn-close" (click)="closeModal()"></button>
+        <!-- <h2 class="fw-blod text-center">{{ message }}</h2> -->
+      </div>
+    </div>
+     <h4 class="fw-blod text-center">{{message}}</h4>
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="container">
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input id="title" formControlName="title" class="form-control" [ngClass]="{'is-invalid': taskForm.get('title')?.invalid && taskForm.get('title')?.touched}">
+        <div *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched" class="invalid-feedback">
+          Title is required.
+        </div>
+      </div>
+    
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" formControlName="description" class="form-control"></textarea>
+      </div>
+    
+      <div class="col-md-4">
+        <label for="date" class="form-label">Date</label>
+        <input id="date" type="date" formControlName="date" class="form-control" [ngClass]="{'is-invalid': taskForm.get('date')?.invalid && taskForm.get('date')?.touched}">
+        <div *ngIf="taskForm.get('date')?.invalid && taskForm.get('date')?.touched" class="invalid-feedback">
+          Date is required.
+        </div>
+      </div>
+      <div class="text-end">
+      <button type="submit" class="btn btn-primary btn-sm" [disabled]="taskForm.invalid">Add Task</button>
+      </div>
+    </form>
+    </div>

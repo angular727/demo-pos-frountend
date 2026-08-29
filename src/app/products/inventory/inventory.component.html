@@ -1,0 +1,45 @@
+
+
+<div class="container-fluid">
+    
+    
+    
+        <!-- Quick action buttons -->
+        <div class="">
+          <button type="button"
+            class="btn btn-success btn-sm" 
+            (click)="addStock()">
+            <!-- <i class="fas fa-plus"></i>  -->
+            Add Inventory
+          </button>
+    
+          <button type="button"
+            class="btn btn-danger btn-sm ms-2" 
+            (click)="belowStock()">
+            <!-- <i class="fas fa-minus"></i>  -->
+            Low stock
+          </button>
+
+                 <button type="button"
+            class="btn btn-danger btn-sm ms-2" 
+            routerLink="/product/stock">
+            Total Stocks
+          </button>
+        </div>
+      </div>
+   
+
+<app-generic-table
+
+[apiEndpoint]="apiEndpoint"
+[columns]="columns"
+[extraParams]="extraParams"
+
+[tableId]="tableId"
+>
+</app-generic-table>
+
+
+
+
+

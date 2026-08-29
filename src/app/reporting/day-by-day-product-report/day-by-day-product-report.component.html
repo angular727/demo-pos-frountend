@@ -1,0 +1,99 @@
+<div class="container-fluid p-0 bg-light vh-100 d-flex flex-column" style="overflow: hidden;">
+  <!-- Headers and Sliders -->
+  <div class="bg-white border-bottom p-2" style="z-index: 10;">
+    <div class="d-flex justify-content-between align-items-center px-3 mb-2">
+      <h6 class="mb-0 fw-bold text-primary">Product Sales Report</h6>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn btn-success btn-sm" (click)="downloadExcel()" [disabled]="excelLoading">
+          <span *ngIf="excelLoading" class="spinner-border spinner-border-sm me-1"></span>
+          Excel Download
+        </button>
+        <select class="form-select form-select-sm" style="width: 160px;" [(ngModel)]="selectedUserId" (change)="onUserChange()">
+          <option value="all">All Users</option>
+          <option *ngFor="let u of users" [value]="u._id">{{ u.name || u.username }}</option>
+        </select>
+        <select class="form-select form-select-sm" style="width: 100px;" [(ngModel)]="selectedYear" (change)="onYearChange()">
+          <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+        </select>
+      </div>
+    </div>
+    <!-- Month Tabs -->
+    <div class="d-flex flex-nowrap overflow-auto py-1 px-2 gap-2">
+      <div *ngFor="let m of months; let i = index" (click)="onMonthClick(i)"
+           [class]="selectedMonth === i ? 'bg-primary text-white' : 'bg-white border'"
+           class="rounded-pill text-center px-3 py-1 small fw-bold" style="cursor: pointer; min-width: 55px;">
+        {{ m }}
+      </div>
+    </div>
+    <!-- Month Totals -->
+    <div class="d-flex justify-content-end gap-4 px-3 py-2 bg-light border-top border-bottom">
+      <div class="text-end"><div class="text-muted small" style="font-size: 8px;">MONTH QTY</div><div class="fw-bold small">{{ monthTotals.qty | number }}</div></div>
+      <div class="text-end"><div class="text-muted small" style="font-size: 8px;">MONTH REVENUE</div><div class="fw-bold text-primary small">{{ monthTotals.revenue | number }}</div></div>
+      <div class="text-end"><div class="text-muted small" style="font-size: 8px;">MONTH PROFIT</div><div class="fw-bold text-success small">{{ monthTotals.profit | number }}</div></div>
+    </div>
+    <!-- Day Slider -->
+    <div class="d-flex flex-nowrap overflow-auto py-1 px-2 gap-2 border-top pt-2">
+      <div *ngFor="let d of daysInMonth" (click)="onDayClick(d.fullDate)" 
+           [class]="selectedDate === d.fullDate ? 'bg-primary text-white' : 'bg-white border'"
+           class="rounded-3 text-center p-2" style="min-width: 55px; cursor: pointer;">
+        <div class="small fw-bold">{{ d.dayName }}</div>
+        <div class="h5 mb-0 fw-bold">{{ d.dayNum }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-grow-1 overflow-auto p-3">
+    <input type="text" class="form-control rounded-pill mb-3" placeholder="Search product..." [(ngModel)]="searchTerm" (input)="onSearchInput()">
+
+    <div *ngFor="let day of displayedSummary">
+      <div class="card shadow-sm border-0 mb-3 rounded-3 overflow-hidden">
+        <!-- Card Header -->
+        <div class="d-flex justify-content-between align-items-center p-2 px-3 bg-white border-start border-5 border-primary" 
+             style="cursor: pointer;" (click)="toggleDate(day.date)">
+          <div class="d-flex align-items-center">
+            <div class="bg-primary text-white rounded-2 text-center p-1 me-3" style="min-width: 50px;">
+              <div class="h5 fw-bold mb-0">{{ day.date | date:'dd' }}</div>
+              <div class="small fw-bold">{{ day.date | date:'MMM' }}</div>
+            </div>
+            <div>
+              <div class="fw-bold small">{{ day.date | date:'EEEE' }}</div>
+              <div class="text-muted small" style="font-size: 10px;">Items: {{ day.items }}</div>
+            </div>
+          </div>
+          <div class="d-flex gap-3 align-items-center text-end">
+            <div><div class="text-muted small" style="font-size: 8px;">QTY</div><div class="fw-bold small">{{ day.totalQty }}</div></div>
+            <div><div class="text-muted small" style="font-size: 8px;">REVENUE</div><div class="fw-bold text-primary small">{{ day.totalRevenue | number }}</div></div>
+            <div><div class="text-muted small" style="font-size: 8px;">PROFIT</div><div class="fw-bold text-success small">{{ day.totalNetProfit | number }}</div></div>
+            <button class="btn btn-outline-success btn-sm" title="Is din ka Excel download karein"
+                    (click)="downloadDayExcel(day, $event)" [disabled]="downloadingDay === day.date">
+              <span *ngIf="downloadingDay === day.date" class="spinner-border spinner-border-sm"></span>
+              <i *ngIf="downloadingDay !== day.date" class="bi bi-file-earmark-excel"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div *ngIf="expandedDate === day.date" class="border-top bg-white">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr class="small fw-bold">
+                <th class="ps-3">Product Name</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Revenue</th>
+                <th class="text-end pe-3">Profit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of day.products">
+                <td class="ps-3 small">{{ p.productName }}</td>
+                <td class="text-center small">{{ p.totalQuantitySold }}</td>
+                <td class="text-end small">{{ p.calcRevenue | number }}</td>
+                <td class="text-end pe-3 small text-success">{{ p.calcNetProfit | number }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

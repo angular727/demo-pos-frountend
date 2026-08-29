@@ -1,0 +1,46 @@
+.bg-gradient {
+    background: linear-gradient(to right, #f8f9fa, #ffffff);
+}
+
+.product-title {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.info-item label {
+    font-size: 0.875rem;
+    display: block;
+}
+
+.image-container {
+    aspect-ratio: 4/3;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.image-container:hover {
+    transform: translateY(-2px);
+}
+
+.badge {
+    font-weight: 500;
+    padding: 0.5em 1em;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+
+
+

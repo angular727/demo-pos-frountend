@@ -1,0 +1,49 @@
+
+  <!-- ................................................. -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="text-end p-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="activeModal.close('Close click')"><i class="bi bi-x"></i></button>
+    </div>
+</div>
+
+
+<div class="col" *ngIf="loading">
+  <app-loader></app-loader>
+</div>
+
+  <div class="col" *ngIf="!loading && tasks.length === 0">
+    <p class="text-center">Data not found</p>
+  </div>
+
+
+  <div class="container-fluid" *ngIf="!loading && tasks.length > 0">
+  
+<h3 class="fw-blod text-center" id="pdf-heading"><b></b>Task List [{{totalCount}}]</h3>
+
+<div class="table-container">
+  <div class="table-responsive fixTableHead">
+    <table class="table table-bordered table-hover shadow" id="task-table">
+      <thead class="thead-dark">
+        <tr>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Date</th> 
+        
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let task of tasks">
+          <td>{{ task.title }}</td>
+          <td>{{ task.description }}</td>
+          <td>{{ task.date |  date}}</td>
+          
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+</div>
+

@@ -1,0 +1,86 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;300;400;500;800&display=swap");
+.table-active {
+    color: #000000 !important;
+    background-color: #d4d4d4;
+  }
+  .container {
+    font-family: "Poppins", serif;
+  }
+ 
+  
+  .table{
+    color: rgb(131, 131, 131);
+    
+  }
+
+
+  td {
+    color: #495057a6 ;
+    
+  }
+  .date {
+    font-weight: bold;
+    font-size: 1.2em;
+  }
+  .current-month {
+    color: rgb(0 0 0 / 93%);
+  }
+  
+  .sales {
+    margin-top: 10px;
+    font-size: 0.9em;
+    color: #d4d4d4;
+  }
+  thead{
+    background-color: #1679AB;
+    color: #e9ecef;
+  }
+  
+  thead th {
+    text-align: center;
+  }
+  
+  tbody td {
+    text-align: center;
+    vertical-align: top;
+    height: 5rem;
+    cursor: pointer;
+    position: relative;
+    
+  }
+  tbody td:hover{
+    background-color: #929292;
+    //add transition
+    color: white;
+    transition: 0.5s;
+  }
+  tbody td .date {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+  }
+  
+  tbody td .sales {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+  }
+  
+
+.btnss{
+  border-radius: 50%;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.btn, b{
+  color: black !important;
+}
+
+.calendar-bg{
+  background: radial-gradient(
+		circle,
+		rgba(238, 174, 202, 1) 0%,
+		rgba(148, 187, 233, 1) 100%
+	);
+}

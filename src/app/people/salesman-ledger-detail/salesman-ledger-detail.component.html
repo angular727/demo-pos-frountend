@@ -1,0 +1,319 @@
+<!-- Notification Toast -->
+<div *ngIf="toast.show" class="toast show position-fixed top-0 end-0 m-3 shadow border-0" 
+     [ngClass]="'bg-' + toast.type" style="z-index: 1060;">
+  <div class="toast-body text-white fw-bold global-urdu-font">
+    {{ toast.msg }}
+  </div>
+</div>
+
+<div class="container-fluid p-3">
+  
+  <!-- Top Header Bar -->
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body d-flex justify-content-between align-items-center py-2">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-secondary btn-sm global-urdu-font" (click)="goBack()">
+          <i class="bi bi-arrow-left"></i> واپس
+        </button>
+        <div>
+          <h5 class="mb-0 fw-bold text-primary">
+            <span class="global-urdu-font">{{ salesman?.name }} (لیجر کی تفصیل)</span>
+          </h5>
+          <small class="text-muted">{{ salesman?.supplierCompany }} | {{ salesman?.phone }}</small>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-danger btn-sm px-3 shadow-sm global-urdu-font" (click)="downloadPdf()" [disabled]="pdfLoading">
+            <span *ngIf="pdfLoading" class="spinner-border spinner-border-sm me-1"></span>
+            <i *ngIf="!pdfLoading" class="bi bi-file-earmark-pdf me-1"></i>
+            {{ pdfLoading ? 'انتظار کریں...' : 'پی ڈی ایف ڈاؤن لوڈ' }}
+        </button>
+        <button class="btn btn-primary btn-sm px-3 shadow-sm global-urdu-font" (click)="openAddModal()">
+          <i class="bi bi-plus-lg me-1"></i> نئی انٹری درج کریں
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Stats Cards -->
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm border-start border-danger border-4 h-100">
+        <div class="card-body">
+          <small class="text-muted text-uppercase fw-bold global-urdu-font">کل ادھار (ڈیبٹ)</small>
+          <h3 class="mb-0 text-danger fw-bold">PKR {{ formatNum(allTimeTotalDebit) }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm border-start border-success border-4 h-100">
+        <div class="card-body">
+          <small class="text-muted text-uppercase fw-bold global-urdu-font">کل وصولی (کریڈٹ)</small>
+          <h3 class="mb-0 text-success fw-bold">PKR {{ formatNum(allTimeTotalCredit) }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm border-start border-primary border-4 h-100">
+        <div class="card-body">
+          <small class="text-muted text-uppercase fw-bold global-urdu-font">باقی رقم (نیٹ بیلنس)</small>
+          <h3 class="mb-0 text-primary fw-bold">PKR {{ formatNum(Math.abs(allTimeNetBalance)) }}</h3>
+          <span class="badge global-urdu-font" [ngClass]="allTimeNetBalance >= 0 ? 'bg-danger' : 'bg-success'">
+            {{ allTimeNetBalance >= 0 ? 'دینا ہے (Dr)' : 'ایڈوانس (Cr)' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATE FILTER SECTION -->
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1 global-urdu-font">تاریخ سے</label>
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="startDate">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1 global-urdu-font">تاریخ تک</label>
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="endDate">
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-dark btn-sm w-100 global-urdu-font" (click)="applyFilter()">
+            <i class="bi bi-filter"></i> فلٹر لگائیں
+          </button>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-outline-secondary btn-sm w-100 global-urdu-font" (click)="resetFilter()">
+            <i class="bi bi-arrow-clockwise"></i> ری سیٹ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Ledger Table -->
+  <div class="card border-0 shadow-sm overflow-hidden">
+    <div class="card-header bg-dark text-white fw-bold py-3 global-urdu-font">
+      <i class="bi bi-journal-text me-2"></i> لین دین کی تفصیل (ہسٹری)
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light text-secondary small text-uppercase">
+          <tr class="global-urdu-font">
+            <th class="ps-3" style="width: 50px;">نمبر</th>
+            <th>تاریخ</th>
+            <th>انوائس نمبر</th>
+            <th>تفصیل</th>
+            <th class="text-end">ادھار (Dr)</th>
+            <th class="text-end">وصولی (Cr)</th>
+            <th class="text-end bg-light">باقی رقم</th>
+            <th class="text-center">ایکشن</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          <tr *ngIf="loading"><td colspan="8" class="text-center py-5 global-urdu-font">لوڈنگ ہو رہی ہے...</td></tr>
+          <tr *ngIf="!loading && transactions.length === 0"><td colspan="8" class="text-center py-5 text-muted global-urdu-font">اس دوران کوئی ڈیٹا موجود نہیں ہے۔</td></tr>
+          
+          <tr *ngFor="let t of transactions; let i = index">
+            <td class="ps-3 text-muted">{{ i + 1 }}</td>
+            <td class="fw-bold">{{ formatDate(t.date) }}</td>
+            <td><span class="badge bg-light text-dark border fw-normal">{{ t.invoiceNo || '---' }}</span></td>
+            <td class="text-muted global-urdu-font">{{ t.description || '—' }}</td>
+            <td class="text-end text-danger fw-bold">{{ t.debit > 0 ? formatNum(t.debit) : '0' }}</td>
+            <td class="text-end text-success fw-bold">{{ t.credit > 0 ? formatNum(t.credit) : '0' }}</td>
+            
+            <td class="text-end fw-bold bg-light" [ngClass]="t.runningBalance >= 0 ? 'text-danger' : 'text-success'">
+              {{ formatNum(Math.abs(t.runningBalance)) }}
+              <small class="text-muted">{{ t.runningBalance >= 0 ? 'Dr' : 'Cr' }}</small>
+            </td>
+
+            <td class="text-center">
+              <div class="btn-group">
+                <button class="btn btn-sm btn-outline-primary border-0" (click)="openEditModal(t)"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-sm btn-outline-danger border-0" (click)="confirmDelete(t)"><i class="bi bi-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT ENTRY -->
+<ng-template #txnModal let-modal>
+  <div class="modal-header border-0 pb-0">
+    <h5 class="modal-title fw-bold global-urdu-font" [ngClass]="txnForm.type === 'debit' ? 'text-danger' : 'text-success'">
+      {{ editMode ? 'انٹری تبدیل کریں' : 'نئی انٹری درج کریں' }}
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body pt-3">
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label small text-muted mb-1 global-urdu-font">سیلزمین</label>
+        <div class="form-control bg-light fw-bold">{{ salesman?.name }}</div>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label small text-muted mb-1 global-urdu-font">انٹری کی قسم</label>
+        <div class="btn-group w-100">
+          <input type="radio" class="btn-check" name="type" id="dr" value="debit" [(ngModel)]="txnForm.type">
+          <label class="btn btn-outline-danger btn-sm global-urdu-font" for="dr">ادھار (Debit)</label>
+          <input type="radio" class="btn-check" name="type" id="cr" value="credit" [(ngModel)]="txnForm.type">
+          <label class="btn btn-outline-success btn-sm global-urdu-font" for="cr">وصولی (Credit)</label>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <label class="form-label small text-muted mb-1 global-urdu-font">تاریخ</label>
+        <input type="date" class="form-control form-control-sm" [(ngModel)]="txnForm.date">
+      </div>
+      <div class="col-6">
+        <label class="form-label small text-muted mb-1 global-urdu-font">انوائس / حوالہ</label>
+        <input type="text" class="form-control form-control-sm" [(ngModel)]="txnForm.invoiceNo">
+      </div>
+      <div class="col-12">
+        <label class="form-label small text-muted mb-1 global-urdu-font">رقم (روپے)</label>
+        <input type="number" class="form-control fw-bold fs-5 shadow-sm" 
+               [ngModel]="txnForm.type === 'debit' ? txnForm.debit : txnForm.credit" 
+               (ngModelChange)="txnForm.type === 'debit' ? txnForm.debit = $event : txnForm.credit = $event">
+      </div>
+      <div class="col-12">
+        <label class="form-label small text-muted mb-1 global-urdu-font">تفصیل</label>
+        <textarea class="form-control form-control-sm" rows="2" [(ngModel)]="txnForm.description" placeholder="تفصیل یہاں لکھیں..."></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer border-0 pt-0">
+    <button type="button" class="btn btn-light btn-sm px-4 global-urdu-font" (click)="modal.dismiss()">کینسل</button>
+    <button type="button" class="btn btn-sm px-4 shadow-sm global-urdu-font" 
+            [ngClass]="txnForm.type === 'debit' ? 'btn-danger' : 'btn-success'" 
+            (click)="saveTxn()" [disabled]="saving">
+      {{ saving ? 'محفوظ ہو رہا ہے...' : 'محفوظ کریں' }}
+    </button>
+  </div>
+</ng-template>
+
+<!-- MODAL: DELETE CONFIRMATION -->
+<ng-template #deleteModal let-modal>
+  <div class="modal-body text-center p-4">
+    <i class="bi bi-exclamation-circle text-danger display-4"></i>
+    <h5 class="mt-3 fw-bold global-urdu-font">کیا آپ ڈیلیٹ کرنا چاہتے ہیں؟</h5>
+    <p class="text-muted global-urdu-font">یہ انٹری مستقل طور پر ختم کر دی جائے گی۔</p>
+    <div class="d-flex justify-content-center gap-2 mt-4">
+      <button class="btn btn-light btn-sm px-4 global-urdu-font" (click)="modal.dismiss()">کینسل</button>
+      <button class="btn btn-danger btn-sm px-4 global-urdu-font" (click)="doDelete()">جی ہاں، ڈیلیٹ کریں</button>
+    </div>
+  </div>
+</ng-template>
+
+<!-- PDF Template (Hidden) --> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- PDF Template (Hidden) -->
+<!-- PDF Template (Hidden) -->
+<div id="pdf-print-template" style="width: 1000px; background: white; margin: auto; padding: 40px; font-family: 'JameelNoori', serif; color: #333; line-height: 1.6; direction: ltr;">
+  
+  <!-- Store Header -->
+  <div style="text-align: center; border-bottom: 3px solid #1a237e; padding-bottom: 15px; margin-bottom: 25px;">
+    <div class="global-urdu-font" style="font-size: 38px; font-weight: bold; color: #1a237e; margin-bottom: 5px;">الہی بخش گروسری اسٹور</div>
+    <div style="font-size: 16px; color: #555; font-family: Arial;">رابطہ: 0303-2845756 | 0307-8113348</div>
+    <div class="global-urdu-font" style="display: inline-block; background: #1a237e; color: white; padding: 8px 40px; border-radius: 25px; font-size: 18px; margin-top: 15px; font-weight: bold;">لیجر رپورٹ (اکاؤنٹ اسٹیٹمنٹ)</div>
+  </div>
+
+  <!-- Info Section (Salesman name, Company, Phone) -->
+  <div class="global-urdu-font" style="display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 17px; background: #f8f9fa; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+    <div style="text-align: left;">
+      <strong>سیلزمین:</strong> {{ salesman?.name }} | {{ salesman?.supplierCompany }} | {{ salesman?.phone }}
+    </div>
+    <div style="text-align: right;">
+      <strong>مدت:</strong> {{ startDate | date:'dd/MM/yyyy' }} سے {{ endDate | date:'dd/MM/yyyy' }}
+    </div>
+  </div>
+
+  <!-- SUMMARY ROW (Removed Opening Balance Box) -->
+  <div class="global-urdu-font" style="display: flex; gap: 15px; margin-bottom: 25px;">
+    
+    <!-- Total Debit -->
+    <div style="flex: 1; border: 1px solid #dc3545; border-radius: 8px; padding: 12px; text-align: center; background: #fff5f5;">
+      <div style="font-size: 14px; color: #dc3545; font-weight: bold; margin-bottom: 5px;">کل ادھار (ڈیبٹ)</div>
+      <div style="font-size: 22px; font-weight: bold; color: #dc3545; font-family: Arial;">PKR {{ formatNum(allTimeTotalDebit) }}</div>
+    </div>
+
+    <!-- Total Credit -->
+    <div style="flex: 1; border: 1px solid #198754; border-radius: 8px; padding: 12px; text-align: center; background: #f6fff9;">
+      <div style="font-size: 14px; color: #198754; font-weight: bold; margin-bottom: 5px;">کل وصولی (کریڈٹ)</div>
+      <div style="font-size: 22px; font-weight: bold; color: #198754; font-family: Arial;">PKR {{ formatNum(allTimeTotalCredit) }}</div>
+    </div>
+
+    <!-- Final Net Balance -->
+    <div style="flex: 1; border: 1px solid #0d6efd; border-radius: 8px; padding: 12px; text-align: center; background: #f0f7ff;">
+      <div style="font-size: 14px; color: #0d6efd; font-weight: bold; margin-bottom: 5px;">نیٹ بیلنس (بقایا رقم)</div>
+      <div style="font-size: 22px; font-weight: bold; color: #0d6efd; font-family: Arial;">PKR {{ formatNum(Math.abs(allTimeNetBalance)) }}</div>
+      <div style="font-size: 14px; font-weight: bold; color: white; display: inline-block; padding: 3px 20px; border-radius: 5px; margin-top: 5px;"
+           [style.background]="allTimeNetBalance >= 0 ? '#dc3545' : '#198754'">
+        {{ allTimeNetBalance >= 0 ? 'دینا ہے' : 'ایڈوانس' }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table class="global-urdu-font" style="width: 100%; border-collapse: collapse; font-size: 16px; border: 2px solid #1a237e;">
+    <thead>
+      <tr style="background-color: #1a237e; color: white;">
+        <th style="border: 1px solid #444; padding: 12px; text-align: center;">تاریخ</th>
+        <th style="border: 1px solid #444; padding: 12px; text-align: center;">انوائس</th>
+        <th style="border: 1px solid #444; padding: 12px; text-align: right;">تفصیل</th>
+        <th style="border: 1px solid #444; padding: 12px; text-align: center;">ادھار (Dr)</th>
+        <th style="border: 1px solid #444; padding: 12px; text-align: center;">وصولی (Cr)</th>
+        <th style="border: 1px solid #444; padding: 12px; text-align: center; background-color: #0d47a1;">باقی بیلنس</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- OPENING BALANCE ROW -->
+      <tr style="background-color: #f1f1f1; font-weight: bold;">
+        <td colspan="3" style="border: 1px solid #ccc; padding: 12px; text-align: right;">اوپننگ بیلنس (پچھلا بقایا حساب)</td>
+        <td style="border: 1px solid #ccc; padding: 12px; text-align: center;">-</td>
+        <td style="border: 1px solid #ccc; padding: 12px; text-align: center;">-</td>
+        <td style="border: 1px solid #ccc; padding: 12px; text-align: center; font-family: Arial;">
+          {{ formatNum(Math.abs(openingBalance || 0)) }} 
+          <span class="global-urdu-font" style="font-size: 12px; color: #555; margin-right: 5px;">
+            {{ (openingBalance || 0) >= 0 ? 'دینا ہے' : 'ایڈوانس' }}
+          </span>
+        </td>
+      </tr>
+
+      <!-- Transactions -->
+      <tr *ngFor="let t of transactions; let i = index">
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-family: Arial;">{{ t.date | date:'dd/MM/yyyy' }}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-weight: bold; font-family: Arial;">{{ t.invoiceNo || '-' }}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: right;">{{ t.description || '-' }}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; color: #dc3545; font-weight: bold; font-family: Arial;">{{ t.debit > 0 ? formatNum(t.debit) : '-' }}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; color: #198754; font-weight: bold; font-family: Arial;">{{ t.credit > 0 ? formatNum(t.credit) : '-' }}</td>
+        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-weight: bold; background: #fafafa; font-family: Arial;">
+          {{ formatNum(Math.abs(t.runningBalance)) }}
+          <span class="global-urdu-font" style="font-size: 12px; color: #777; margin-right: 5px;">
+            {{ t.runningBalance >= 0 ? 'دینا ہے' : 'ایڈوانس' }}
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

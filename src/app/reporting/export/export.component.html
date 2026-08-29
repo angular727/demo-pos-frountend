@@ -1,0 +1,261 @@
+<div class="p-3 bg-light min-vh-100">
+
+  <!-- Top Header Card -->
+  <div class="card border-0 shadow-sm mb-3 rounded-3">
+    <div class="card-body py-2 px-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+
+        <!-- Left: Title + Buttons -->
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2 me-2">
+            <div class="rounded-2 d-flex align-items-center justify-content-center"
+              [ngStyle]="{'background-color': tableSettings.buttonColor}"
+              style="width:32px;height:32px;">
+              <i class="bi bi-receipt text-white" style="font-size:15px;"></i>
+            </div>
+            <h6 class="mb-0 fw-bold text-dark">{{ menuName }}</h6>
+          </div>
+
+          <button
+            class="btn btn-sm d-flex align-items-center gap-1 fw-medium"
+            style="background:#16a34a; color:#fff; border:none; border-radius:6px; padding:5px 12px;"
+            (click)="downloadExcel()"
+            [disabled]="isExporting || showTableLoader">
+            <span *ngIf="!isExporting" class="d-flex align-items-center gap-1">
+              <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </span>
+            <span *ngIf="isExporting" class="d-flex align-items-center gap-1">
+              <span class="spinner-border spinner-border-sm"></span> Exporting...
+            </span>
+          </button>
+
+          <button
+            class="btn btn-sm d-flex align-items-center gap-1 fw-medium"
+            [ngClass]="forceLocalMode ? 'btn-danger' : 'btn-outline-secondary'"
+            style="border-radius:6px; padding:5px 12px;"
+            (click)="toggleOfflineMode()">
+            <span class="rounded-circle d-inline-block"
+              [ngStyle]="{'background': forceLocalMode ? '#fff' : '#22c55e'}"
+              style="width:7px;height:7px;"></span>
+            {{ forceLocalMode ? 'Offline Mode' : 'Online Mode' }}
+          </button>
+        </div>
+
+        <!-- Right: Date Filters -->
+        <div class="d-flex align-items-end flex-wrap gap-2">
+          <div class="d-flex flex-column gap-1">
+            <label class="text-muted fw-medium" style="font-size:11px;">FROM</label>
+            <app-common-date-picker
+              (dateChanges)="onDateChanges($event)"
+              [defaultDate]="dateFilter.startDate"
+              [fieldName]="'startDate'">
+            </app-common-date-picker>
+          </div>
+          <div class="d-flex flex-column gap-1">
+            <label class="text-muted fw-medium" style="font-size:11px;">TO</label>
+            <app-common-date-picker
+              (dateChanges)="onDateChanges($event)"
+              [defaultDate]="dateFilter.endDate"
+              [fieldName]="'endDate'">
+            </app-common-date-picker>
+          </div>
+          <button
+            class="btn btn-sm fw-medium text-white"
+            [ngStyle]="{'background-color': tableSettings.buttonColor, 'border-color': tableSettings.buttonColor}"
+            style="border-radius:6px; padding:5px 16px;"
+            (click)="topFilterSubmit()">
+            Apply
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="row g-2 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body py-2 px-3 d-flex align-items-center gap-2">
+          <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+            style="width:36px;height:36px;background:#eff6ff;">
+            <i class="bi bi-list-ul" style="color:#3b82f6;font-size:16px;"></i>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:10px;font-weight:600;letter-spacing:.5px;">TOTAL RECORDS</div>
+            <div class="fw-bold text-dark" style="font-size:16px;">{{ dataPagination.totalItems | number }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body py-2 px-3 d-flex align-items-center gap-2">
+          <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+            style="width:36px;height:36px;background:#f0fdf4;">
+            <i class="bi bi-currency-dollar" style="color:#16a34a;font-size:16px;"></i>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:10px;font-weight:600;letter-spacing:.5px;">PAGE</div>
+            <div class="fw-bold text-dark" style="font-size:16px;">{{ dataPagination.currentPage }} / {{ dataPagination.totalPages }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body py-2 px-3 d-flex align-items-center gap-2">
+          <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+            style="width:36px;height:36px;background:#fefce8;">
+            <i class="bi bi-wifi-off" style="color:#ca8a04;font-size:16px;"></i>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:10px;font-weight:600;letter-spacing:.5px;">MODE</div>
+            <div class="fw-bold text-dark" style="font-size:15px;">{{ forceLocalMode ? 'Offline' : 'Online' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 h-100">
+        <div class="card-body py-2 px-3 d-flex align-items-center gap-2">
+          <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+            style="width:36px;height:36px;background:#fdf4ff;">
+            <i class="bi bi-eye" style="color:#a21caf;font-size:16px;"></i>
+          </div>
+          <div>
+            <div class="text-muted" style="font-size:10px;font-weight:600;letter-spacing:.5px;">SHOWING</div>
+            <div class="fw-bold text-dark" style="font-size:15px;">{{ data.length }} rows</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card border-0 shadow-sm rounded-3 position-relative overflow-hidden">
+
+    <!-- Overlay Loader -->
+    <div *ngIf="showTableLoader || isExporting"
+      class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center"
+      style="background:rgba(255,255,255,0.85); z-index:20;">
+      <div class="spinner-border mb-2"
+        [ngStyle]="{'color': tableSettings.buttonColor}"
+        role="status" style="width:2rem;height:2rem;">
+      </div>
+      <small class="fw-medium text-muted">
+        {{ isExporting ? 'Preparing your Excel export...' : 'Loading records...' }}
+      </small>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive" style="max-height:62vh; overflow-y:auto;">
+      <table class="table table-hover mb-0" style="font-size:13px; border-collapse:separate; border-spacing:0;">
+
+        <!-- Sticky Header -->
+        <thead style="position:sticky; top:0; z-index:10;">
+          <tr>
+            <th *ngFor="let column of visibleColumns; trackBy: trackByFn"
+              class="text-white text-nowrap border-0 fw-semibold"
+              style="padding:10px 14px; letter-spacing:.3px;"
+              [ngStyle]="{'background-color': tableSettings.buttonColor}">
+              {{ column.header }}
+            </th>
+          </tr>
+          <!-- Filter Row -->
+          <tr style="background:#f8fafc;">
+            <th *ngFor="let column of visibleColumns"
+              class="border-0 border-bottom"
+              style="padding:5px 8px;">
+              <app-table-filter
+                *ngIf="column.searchable"
+                [searchBy]="column.field"
+                (filterValueChanged)="tableFilterValue($event, column.field)">
+              </app-table-filter>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of data; let i = index; trackBy: trackByFn"
+            style="transition: background 0.15s;"
+            [style.background]="i % 2 === 0 ? '#fff' : '#f9fafb'">
+            <td *ngFor="let column of visibleColumns"
+              class="text-nowrap border-0 border-bottom"
+              style="padding:9px 14px; color:#374151; border-bottom:1px solid #f3f4f6 !important;">
+              <ng-container [ngSwitch]="column.type">
+                <span *ngSwitchCase="'date'">{{ row[column.field] | date: 'd-MMMM-y' }}</span>
+                <span *ngSwitchCase="'format'">{{ column.format(row[column.field]) }}</span>
+                <span *ngSwitchDefault>{{ row[column.field] }}</span>
+              </ng-container>
+            </td>
+          </tr>
+
+          <!-- Empty State -->
+          <tr *ngIf="data.length === 0 && !showTableLoader">
+            <td [attr.colspan]="visibleColumns.length" class="text-center border-0 py-5">
+              <i class="bi bi-inbox text-muted d-block mb-2" style="font-size:2.5rem;"></i>
+              <span class="text-muted fw-medium">No sale records found</span><br>
+              <small class="text-muted">Try adjusting your filters or date range</small>
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="border-top d-flex flex-wrap justify-content-between align-items-center px-3 py-2 gap-2"
+      style="background:#fafafa;">
+      <small class="text-muted">
+        Showing
+        <strong class="text-dark">{{ (dataPagination.currentPage - 1) * perpageData + 1 }}</strong>
+        –
+        <strong class="text-dark">{{
+          dataPagination.currentPage * perpageData > dataPagination.totalItems
+            ? dataPagination.totalItems
+            : dataPagination.currentPage * perpageData
+        }}</strong>
+        of <strong class="text-dark">{{ dataPagination.totalItems | number }}</strong> entries
+      </small>
+
+      <nav *ngIf="dataPagination.totalPages > 1">
+        <ul class="pagination pagination-sm mb-0 gap-1">
+
+          <li class="page-item" [class.disabled]="dataPagination.currentPage === 1">
+            <button class="page-link rounded-2 border-0 bg-white shadow-sm"
+              style="font-size:13px;"
+              (click)="onPageChange(dataPagination.currentPage - 1)">
+              &#8249;
+            </button>
+          </li>
+
+          <ng-container *ngFor="let page of getPageNumbers()">
+            <li class="page-item" [class.disabled]="page === '...'">
+              <button *ngIf="page !== '...'"
+                class="page-link rounded-2 border-0 fw-medium shadow-sm"
+                style="min-width:32px; font-size:13px;"
+                [ngStyle]="page === dataPagination.currentPage
+                  ? {'background-color': tableSettings.buttonColor, 'color': '#fff'}
+                  : {'background':'#fff', 'color':'#374151'}"
+                (click)="onPageChange(page)">
+                {{ page }}
+              </button>
+              <span *ngIf="page === '...'" class="page-link border-0 bg-transparent text-muted">...</span>
+            </li>
+          </ng-container>
+
+          <li class="page-item" [class.disabled]="dataPagination.currentPage === dataPagination.totalPages">
+            <button class="page-link rounded-2 border-0 bg-white shadow-sm"
+              style="font-size:13px;"
+              (click)="onPageChange(dataPagination.currentPage + 1)">
+              &#8250;
+            </button>
+          </li>
+
+        </ul>
+      </nav>
+    </div>
+
+  </div>
+</div>

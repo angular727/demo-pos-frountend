@@ -1,0 +1,218 @@
+<!-- Toast Notification -->
+<div *ngIf="toast.show" class="toast show position-fixed top-0 end-0 m-3 shadow border-0 bg-{{toast.type}} global-urdu-font" style="z-index:9999">
+  <div class="toast-body text-white fw-bold">{{ toast.msg }}</div>
+</div>
+
+<div class="container-fluid py-4 global-urdu-font">
+  <div class="card shadow-sm border-0">
+
+    <!-- card-header -->
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
+      <div class="d-flex align-items-center gap-3">
+        <h5 class="mb-0 fw-bold">
+  <select class="form-select form-select-sm d-inline-block w-auto bg-primary text-white border-0" [(ngModel)]="selectedPartyType" (change)="resetAndLoad()">
+    <option value="salesman">سیلزمین لسٹ</option>
+    <option value="customer">کسٹمر لسٹ</option>
+  </select>
+</h5>
+        
+        <!-- DAYS FILTER BAR -->
+        <div class="btn-group btn-group-sm bg-white p-1 rounded-2 shadow-sm ms-3">
+          <button 
+            *ngFor="let day of daysList" 
+            (click)="filterByDay(day)"
+            class="btn btn-sm px-3 fw-bold border-0"
+            [ngClass]="selectedDay === day ? 'btn-dark text-white' : 'btn-light text-primary'"
+          >
+            {{ day }}
+          </button>
+          <button (click)="filterByDay('')" class="btn btn-sm px-2 text-danger border-0" [ngClass]="selectedDay === '' ? 'btn-dark text-white' : 'btn-light'">
+            تمام
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-light btn-sm px-3 fw-bold" (click)="openAddModal()">
+        <i class="bi bi-plus-lg me-1"></i> سیلزمین شامل کریں
+      </button>
+    </div>
+
+    <div class="card-body p-3">
+      <!-- Search Filters -->
+      <div class="row g-2 mb-3">
+        <div class="col-md-3">
+          <label class="small fw-bold">نام سے تلاش</label>
+          <input type="text" class="form-control form-control-sm" placeholder="نام لکھیں..." [(ngModel)]="filters.name" (input)="onSearchChange()">
+        </div>
+        <div class="col-md-3">
+          <label class="small fw-bold">کمپنی سے تلاش</label>
+          <input type="text" class="form-control form-control-sm" placeholder="کمپنی کا نام..." [(ngModel)]="filters.company" (input)="onSearchChange()">
+        </div>
+        <div class="col-md-2 pt-4">
+          <button class="btn btn-outline-secondary btn-sm w-100" (click)='clearFilters()'>صاف کریں</button>
+        </div>
+        <div class="col-md-4 pt-4 text-end">
+          <span class="badge bg-info text-dark">فلٹر: {{ selectedDay || 'تمام دن' }}</span>
+          <span class="ms-2 badge bg-dark">کل تعداد: {{ totalItems }}</span>
+          <button class="btn btn-outline-danger btn-sm ms-2" (click)="downloadPDF()" [disabled]="pdfLoading">
+            <span *ngIf="pdfLoading" class="spinner-border spinner-border-sm me-1"></span>
+            <i *ngIf="!pdfLoading" class="bi bi-file-earmark-pdf me-1"></i>
+            {{ pdfLoading ? 'بن رہا ہے...' : 'PDF ڈاؤن لوڈ' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Section with Sticky Header and Infinite Scroll -->
+      <div class="table-responsive border rounded" 
+           style="max-height: 65vh; overflow-y: auto;" 
+           (scroll)="onScroll($event)">
+        <table class="table table-hover table-sm align-middle mb-0">
+          <thead class="table-dark" style="position: sticky; top: 0; z-index: 10;">
+            <tr>
+              <th class="ps-3">#</th>
+              <th>نام</th>
+              <th>فون نمبر</th>
+              <th>کمپنی</th>
+              <th class="text-end">کل ڈیبٹ</th>
+              <th class="text-end">کل کریڈٹ</th>
+              <th class="text-end">نیٹ بیلنس</th>
+              <th class="text-center">سٹیٹس</th>
+              <th class="text-center pe-3">ایکشنز</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="loading && salesmen.length === 0"><td colspan="9" class="text-center py-5">لوڈنگ ہو رہی ہے...</td></tr>
+            <tr *ngIf="!loading && salesmen.length === 0">
+              <td colspan="9" class="text-center py-5 text-muted">کوئی ریکارڈ نہیں ملا۔</td>
+            </tr>
+            <tr *ngFor="let s of salesmen; let i = index">
+              <td class="ps-3 text-muted">{{ i + 1 }}</td>
+              <td class="fw-bold">{{ s.name }}</td>
+              <td>{{ s.phone }}</td>
+              <td>{{ s.supplierCompany }}</td>
+              <td class="text-end text-danger fw-bold">{{ formatNum(s.totalDebit) }}</td>
+              <td class="text-end text-success fw-bold">{{ formatNum(s.totalCredit) }}</td>
+              <td class="text-end fw-bold" [ngClass]="s.netBalance > 0 ? 'text-danger' : 'text-success'">
+                {{ formatNum(s.netBalance) }}
+              </td>
+              <td class="text-center">
+                <span class="badge bg-success" *ngIf="s.active">ایکٹو</span>
+                <span class="badge bg-secondary" *ngIf="!s.active">غیر فعال</span>
+              </td>
+              <td class="text-center pe-3">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-primary" (click)="goToLedger(s)">لیجر</button>
+                  <button class="btn btn-outline-secondary" (click)="openEditModal(s)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-outline-danger" (click)="confirmDelete(s)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <!-- Bottom Loading indicator for Infinite Scroll -->
+            <tr *ngIf="loading && salesmen.length > 0">
+              <td colspan="9" class="text-center py-2 bg-light">
+                <span class="spinner-border spinner-border-sm text-primary me-2"></span> مزید لوڈ ہو رہا ہے...
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="sticky-bottom" *ngIf="salesmen.length > 0">
+            <tr class="fw-bold">
+              <td class="ps-3 py-3 border-0 text-white" colspan="4" style="background-color:#212529;">کل (Total)</td>
+              <td class="text-end py-3 border-0 text-danger" style="background-color:#212529;">{{ formatNum(totalDebitSum) }}</td>
+              <td class="text-end py-3 border-0 text-success" style="background-color:#212529;">{{ formatNum(totalCreditSum) }}</td>
+              <td class="text-end py-3 border-0" [ngClass]="netBalanceSum > 0 ? 'text-danger' : 'text-success'" style="background-color:#212529;">{{ formatNum(netBalanceSum) }}</td>
+              <td colspan="2" class="py-3 border-0" style="background-color:#212529;"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="small text-muted mt-2 text-end" *ngIf="salesmen.length < totalItems">
+        Loaded {{ salesmen.length }} of {{ totalItems }} — neeche scroll karein
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD / EDIT SALESMAN (Preserved exactly) -->
+<ng-template #salesmanModal let-modal>
+  <div class="modal-header bg-primary text-white global-urdu-font">
+    <h5 class="modal-title">
+      <i class="bi me-2" [ngClass]="editMode ? 'bi-pencil-square' : 'bi-person-plus-fill'"></i>
+      {{ editMode ? 'معلومات درست کریں' : 'نیا سیلزمین شامل کریں' }}
+    </h5>
+    <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+  </div>
+
+  <div class="modal-body p-4 global-urdu-font">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small">نام <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" placeholder="مکمل نام لکھیں" [(ngModel)]="formData.name" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small">فون نمبر</label>
+        <input type="text" class="form-control" placeholder="03xx-xxxxxxx" [(ngModel)]="formData.phone" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small">شناختی کارڈ نمبر</label>
+        <input type="text" class="form-control" placeholder="xxxxx-xxxxxxx-x" [(ngModel)]="formData.cnic" />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small">سپلائر کمپنی</label>
+        <input type="text" class="form-control" placeholder="کمپنی کا نام" [(ngModel)]="formData.supplierCompany" />
+      </div>
+
+      <div class="col-12">
+        <label class="form-label fw-semibold small">وزٹ کے دن</label>
+        <div class="d-flex flex-wrap gap-3 p-3 border rounded-2 bg-light">
+          <div class="form-check" *ngFor="let day of daysList">
+            <input class="form-check-input" type="checkbox" [id]="'day_' + day" [checked]="isDayChecked(day)" (change)="onDayChange(day, $event)" />
+            <label class="form-check-label small" [for]="'day_' + day">{{ day }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="activeToggle" [(ngModel)]="formData.active" />
+          <label class="form-check-label small fw-semibold" for="activeToggle">
+            سٹیٹس: <span [ngClass]="formData.active ? 'text-success' : 'text-danger'">
+              {{ formData.active ? 'ایکٹو' : 'غیر فعال' }}
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer bg-light global-urdu-font">
+    <button type="button" class="btn btn-secondary btn-sm px-4" (click)="modal.dismiss()">کینسل</button>
+    <button type="button" class="btn btn-primary btn-sm px-4" (click)="saveSalesman()" [disabled]="saving">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+      {{ saving ? 'محفوظ ہو رہا ہے...' : (editMode ? 'اپڈیٹ کریں' : 'محفوظ کریں') }}
+    </button>
+  </div>
+</ng-template>
+
+<!-- MODAL: DELETE CONFIRM (Preserved exactly) -->
+<ng-template #deleteModal let-modal>
+  <div class="modal-header border-0 pb-0 global-urdu-font">
+    <h6 class="modal-title text-danger fw-bold">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i> ڈیلیٹ کرنے کی تصدیق
+    </h6>
+    <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body pt-2 pb-1 text-center global-urdu-font">
+    <p class="mb-1">کیا آپ <strong class="text-danger">{{ deleteTarget?.name }}</strong> کو ڈیلیٹ کرنا چاہتے ہیں؟</p>
+    <small class="text-muted">اس کا مکمل ریکارڈ ختم ہو جائے گا اور یہ عمل واپس نہیں آئے گا۔</small>
+  </div>
+  <div class="modal-footer border-0 justify-content-center gap-2 global-urdu-font">
+    <button type="button" class="btn btn-outline-secondary btn-sm px-4" (click)="modal.dismiss()">کینسل</button>
+    <button type="button" class="btn btn-danger btn-sm px-4" (click)="doDelete()">
+      <i class="bi bi-trash me-1"></i> ڈیلیٹ کریں
+    </button>
+  </div>
+</ng-template>

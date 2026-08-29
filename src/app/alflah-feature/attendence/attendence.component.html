@@ -1,0 +1,72 @@
+<div class="container-fluid">
+  <div class="card shadow-lg">
+    <div class="card-header">
+      <h5 class="mb-0">Attendance Table</h5>
+    </div>
+
+    <!-- Year Selector -->
+    <div class="row mt-1">
+      <div class="col-12 text-center">
+        <button *ngFor="let year of [2024, 2025, 2026 , 2027 , 2028, 2029, 2030 ,]" (click)="onYearChange(year)"
+          class="btn btn-secondary m-1" [ngClass]="{ 'btn-danger': selectedYear === year }">
+          {{ year }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Month Selector -->
+    <div class="row">
+      <div class="col-12 text-center">
+        <button *ngFor="let month of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]" (click)="onMonthChange(month)"
+          class="btn btn-secondary m-1" [ngClass]="{ 'btn-danger': selectedMonth.getMonth() === month }">
+          {{ getMonthName(month) }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Attendance Table -->
+
+    <div class="card-body" style="max-width: 100%; overflow-x: auto;" *ngIf="groupedData.length > 0">
+      <table class="table table-bordered" style="font-size: 14px; text-align: center;">
+        <thead>
+          <tr>
+            <th style="font-size: 16px;">Name</th>
+            <th *ngFor="let date of dates" style="font-size: 14px;">
+              {{ date | date: 'dd' }}<br>
+              {{ getDayOfWeek(date) }}
+            </th>
+            <th style="font-size: 16px;">Total P</th>
+            <th style="font-size: 16px;">Total A</th>
+            <th style="font-size: 16px;">Total H</th>
+            <th style="font-size: 16px;">Total Advance</th>
+            <th style="font-size: 16px;">Total Hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let employee of groupedData">
+            <td style="font-weight: bold;">{{ employee.name }}</td>
+            <td *ngFor="let date of dates">
+              <span>{{ getAttendanceStatus(employee.id, date) }}</span>
+              <div style="font-size: 10px; color: blue;">
+                {{ employee.hoursData[date.getDate()] || '' }}
+              </div>
+              <div style="font-size: 10px; color: green;" *ngIf="employee.dailyAdvance[date.getDate()] > 0">
+                Adv: {{ employee.dailyAdvance[date.getDate()] }}
+              </div>
+            </td>
+            <td>{{ countPresent(employee) }}</td>
+            <td>{{ countAbsent(employee) }}</td>
+            <td>{{ countHalf(employee) }}</td>
+            <td>{{ calculateTotalAdvance(employee) }}</td>
+            <td class="text-success">{{ formatTotalHours(employee.totalMins) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- No records message -->
+  <div *ngIf="groupedData.length === 0">
+    <p class="text-center" style="font-size: 16px;">No records found.</p>
+  </div>
+</div>

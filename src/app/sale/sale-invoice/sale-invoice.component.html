@@ -1,0 +1,95 @@
+<!-- invoice.component.html -->
+<div class="container">
+    <div class="invoice-container">
+      <h2>Invoice Generator</h2>
+      <p>Below is a preview of how your invoice will look. Click the button to generate the PDF.</p>
+      
+      <div class="invoice-preview" *ngIf="invoice">
+        <div class="invoice-header">
+          <div class="company-logo">
+            <!-- Placeholder for company logo -->
+            <div class="logo-placeholder">Logo</div>
+          </div>
+          <div class="company-info">
+            <h1>Alfalah Dental Lab & Supply</h1>
+            <h3>Quality You Can Trust</h3>
+          </div>
+        </div>
+        
+        <div class="invoice-details">
+          <div class="left-details">
+            <p><strong>Invoice #:</strong> {{ invoice.orderNo }}</p>
+            <p><strong>Customer Name:</strong> {{ invoice.customerRef.name }}</p>
+            <p><strong>Phone:</strong> {{ invoice.customerRef.phone }}</p>
+          </div>
+          <div class="right-details">
+            <p><strong>Date:</strong> {{ invoice.saleDate }}</p>
+            <p><strong>Address:</strong> {{ invoice.customerRef.address }}</p>
+          </div>
+        </div>
+        
+        <div class="invoice-items">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Discount</th>
+                <th>Total Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of invoice.saleDetail">
+                <td>{{ item.productName }}</td>
+                <td>{{ item.description }}</td>
+                <td>{{ item.saleQuantity }}</td>
+                <td>{{ item.salePrice }}</td>
+                <td>{{ item.discount }}</td>
+                <td>{{ item.totalPrice }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="invoice-summary">
+          <div class="summary-table">
+            <div class="summary-row">
+              <div class="summary-label">SubTotal</div>
+              <div class="summary-value">Rs.{{ invoice.subTotal }}</div>
+            </div>
+            <div class="summary-row">
+              <div class="summary-label">Total</div>
+              <div class="summary-value">Rs.{{ invoice.totalAfterDiscount }}</div>
+            </div>
+            <div class="summary-row">
+              <div class="summary-label">Outstanding Balance</div>
+              <div class="summary-value">Rs.{{ invoice.outstandingBalance }}</div>
+            </div>
+            <div class="summary-row">
+              <div class="summary-label">Grand Total</div>
+              <div class="summary-value">Rs.{{ invoice.grandTotal }}</div>
+            </div>
+            <div class="summary-row">
+              <div class="summary-label">Received</div>
+              <div class="summary-value">Rs.{{ invoice.receivedAmount }}</div>
+            </div>
+            <div class="summary-row">
+              <div class="summary-label">Remaining</div>
+              <div class="summary-value">Rs.{{ invoice.remainingAmount }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="invoice-footer">
+          <p class="electronic-signature">Electronically Verified Invoice, No Signature(s) Required.</p>
+          <p class="company-address">Khanpur Road, Rahim Yar Khan Tel: +92 3338477881</p>
+        </div>
+      </div>
+      
+      <div class="action-buttons"  *ngIf="invoice">
+        <button class="generate-pdf" (click)="generatePDF()">Generate PDF Invoice</button>
+      </div>
+    </div>
+  </div>

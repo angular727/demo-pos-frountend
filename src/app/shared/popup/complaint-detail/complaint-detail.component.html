@@ -1,0 +1,141 @@
+
+
+<!-- Complaint Details Card -->
+<div class="complaint-card">
+  <!-- Main complaint information -->
+  <div class="card mb-4" *ngFor="let complaint of complaints; let i = index">
+    <div class="card-header d-flex justify-content-between align-items-center  text-white"
+    [ngStyle]="{'background-color':colorSetting.tableHeaderColor}">
+      <h5 class="mb-0">Order #<span id="complaintId">{{complaint.orderNo}}</span></h5>
+      <div class="d-flex align-items-center">
+        <span class="badge bg-warning me-3" id="status"> {{ (complaint | visiblecolumn : {field: 'status'}).text }}</span>
+        <button type="button" class=" btn-close btn-close-white" aria-label="Close" (click)="closeModal()"></button>
+      </div>
+    </div>
+    
+    <div class="card-body px-3">
+      <!-- Primary Details -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="info-group">
+            <label>CRMID</label>
+            <p id="orderNumber"> {{complaint.crmid}}</p>
+          </div>
+          <div class="info-group">
+            <label>Upload Date</label>
+            <p id="submissionDate"> {{complaint.uploadDate}}</p>
+          </div>
+          <div class="info-group">
+            <label>Notification No	</label>
+            <p id="resolvedDate"> {{complaint.notificationNo}}</p>
+          </div>
+          <div class="info-group">
+            <label>Contact Person Name</label>
+            <p id="contactPersonName"> {{complaint.contactPersonName}}</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="info-group">
+            <label>Distributor</label>
+            <p id="resolveDuration"> {{complaint.distributor}}</p>
+          </div>
+          <div class="info-group">
+            <label>Customer Name</label>
+            <p id="customerName"> {{complaint.customerName}}</p>
+          </div>
+          <div class="info-group">
+            <label>Contact Number</label>
+            <p id="contactNumber"> {{complaint.contactNumber}}</p>
+          </div>
+          <div class="info-group">
+            <label>Address</label>
+            <p id="address"> {{complaint.address}}</p>
+          </div>
+         
+        </div>
+     
+</div>
+   
+      <!-- Resolution Details -->
+       <ng-container *ngIf="complaint?.issueList.length > 0">
+      <div class="complaint-section">
+        <h3 class="section-title"><strong class="border-bottom border-dark border-2 fs-5">Resolution Details</strong></h3>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="info-group">
+              <label>Resolve Date</label>
+              <p id="resolveDate">{{complaint.resolvedDate}}</p>
+            </div>
+            <div class="info-group">
+              <label>Resolved By</label>
+              <p id="resolvedBy">{{complaint.techName}}</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <!-- <div class="info-group">
+              <label>Resolution Duration</label>
+              <p id="resolutionDuration">{{complaint.resolveDuration}}</p>
+            </div> -->
+            <div class="info-group">
+              <label>Resolution Time</label>
+              <p id="resolutionTime">{{complaint.resolvedDuration}}</p>
+            </div>
+          </div>
+        </div>
+        <div class="info-group">
+          <!-- <label>Issue and work done</label> -->
+          <div class="p-3 bg-light rounded">
+            <p id="resolutionNotes" class="mb-0">
+              <span>Issue:</span> {{complaint.issueList}}
+            </p>
+            <p id="resolutionNotes" class="mb-0">
+              <span>Work Done:</span> {{complaint.workDone}}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attached Images -->
+      <div class="complaint-section mb-2">
+        <h3 class="section-title"><strong class="border-bottom border-dark border-2 fs-5">Attached Images</strong></h3>
+
+        <!-- <h6 class="section-title">Attached Images</h6> -->
+        <div class="row g-3" id="imageGallery">
+          <ng-container *ngFor="let pic of picsArr">
+          
+          <div class="col-md-4 col-6" *ngIf="complaint[pic]?.url">
+            <div class="image-container" >
+              
+              <app-lazzy-image
+              *ngIf="complaint[pic]?.url"
+              [imageObject]="complaint[pic]"
+              [alt]="complaint[pic]?.name || 'Image'"
+              [styles]="{
+                'max-width': '100%', height: '100%'}"
+            ></app-lazzy-image>
+              <!-- <img src="{{complaint[pic]?.url}}" class="img-fluid rounded" alt="Complaint Image 1"> -->
+            </div>
+          </div>
+         
+        </ng-container>
+        </div>
+        
+      </div>
+    </ng-container>
+<!-- Add this just before the closing card-body div -->
+       <!-- Feedback Section -->
+     
+
+      <!-- Feedback Access Restricted Message -->
+      <div class="complaint-section " *ngIf="hasAccessToNCCFeedback && complaint.feedback">
+        <div class="text-center text-muted py-3">
+          <i class="fas fa-lock me-2"></i>
+          Feedback Submited for this complaint
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+  
+    

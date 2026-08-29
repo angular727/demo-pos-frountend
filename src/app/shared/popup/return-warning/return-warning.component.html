@@ -1,0 +1,20 @@
+<div class="modal-body  rounded-1 bg-danger">
+    <div class="row">
+        <div class="modal-header">
+            <!-- Close Button -->
+            <button type="button" class="btn-close margin-right" aria-label="Close" (click)="onConfirm('close')"></button>
+        </div>
+        
+        <div class="col-sm-1"><i class="bi bi-exclamation-triangle"></i>  </div>
+        <div class="col-sm-9">
+        <b class="text-white">{{ message }}!</b>
+    </div>
+    </div>
+  
+<div class="row justify-content-end">
+    <div class="col-sm-2 ">
+    <button class="btn btn-warning text-white" (click)="onConfirm('confirm')"> confirm</button>
+</div>
+<div class="col-sm-1 "></div>
+</div>
+</div>

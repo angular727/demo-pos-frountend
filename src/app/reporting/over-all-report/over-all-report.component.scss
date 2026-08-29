@@ -1,0 +1,25 @@
+.bg-soft-success {
+    background-color: rgba(40, 167, 69, 0.1) !important;
+}
+.bg-soft-info {
+    background-color: rgba(23, 162, 184, 0.1) !important;
+}
+.smaller {
+    font-size: 0.78rem;
+}
+.text-faded {
+    opacity: 0.3;
+}
+.card {
+    border-radius: 12px;
+}
+.table thead th {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+@media print {
+    .hide-on-print {
+        display: none !important;
+    }
+}

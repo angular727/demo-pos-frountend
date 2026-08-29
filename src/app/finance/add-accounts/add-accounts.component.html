@@ -1,0 +1,71 @@
+<!-- add-account.component.html -->
+
+
+
+
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h2 class="fw-blod text-center">Add account</h2>
+    </div>
+    
+  </div>
+  <hr>
+  <div class="container mt-2">
+    
+      <form [formGroup]="accountForm" (ngSubmit)="onSubmit()">
+  
+        <div class="row">
+            <div class="account Type: mb-3 col-md-6">
+                <label for="accountType">Account Type:</label>
+            <select formControlName="accountType" id="accountType" class="form-control shadow-sm">
+                <option *ngFor="let banks of banks" [value]="banks">
+                  {{ banks }}
+                </option>
+              </select>
+             </div>
+        <!-- <div class="account Type: mb-3 col-md-6">
+          <label for="accountType">Account Type:</label>
+          <input type="text" class="form-control shadow-sm" id="accountType" formControlName="accountType" placeholder="Account Type">
+        </div> -->
+        <div class="account Type: mb-3 col-md-6">
+          <label for="accountTitle">Account Title:</label>
+          <input type="text" class="form-control shadow-sm" id="accountTitle" formControlName="accountTitle" placeholder="Account Title">
+        </div>
+        </div>
+  
+  
+        <div class="row">
+        <div class="account Type: mb-3 col-md-6">
+          <label for="accountNo">Account No:</label>
+          <input type="number" class="form-control shadow-sm" id="accountNo" formControlName="accountNo" placeholder="Account No">
+        </div>
+
+        <div class="account Type: mb-3 col-md-6">
+          <label for="openingBalance">Opening Balance:</label>
+          <input type="text" class="form-control shadow-sm" id="openingBalance" formControlName="openingBalance" placeholder="Opening Balance">
+        </div>
+        </div>
+  
+  
+        
+        <div class="row">
+          <div class="account Type: mb-3 col-md-6">
+          <label for="description">description:</label>
+          <input type="text" class="form-control shadow-sm" id="description" formControlName="description" placeholder="description">
+        </div>
+        <div class="account Type: mb-3 col-md-6">
+          <label for="branchAddress">Branch Address :</label>
+          <input type="text" class="form-control shadow-sm" id="branchAddress" formControlName="branchAddress" placeholder="Branch Address">
+        </div>
+        </div>
+  
+  
+     
+      
+        <div class="text-end">
+         <button type="submit" class="btn btn-primary btn-sm my-2" [disabled]="accountForm.invalid || isSubmitting">Add account</button>
+        </div>
+      </form>
+    </div>
+    

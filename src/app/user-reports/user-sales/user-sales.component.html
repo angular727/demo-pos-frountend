@@ -1,0 +1,130 @@
+<div class="container-fluid py-2">
+  <div class="card shadow-sm border-0">
+    <!-- Header with Filters -->
+    <div class="card-header bg-white border-bottom py-2">
+      <div class="row g-2 align-items-center">
+        <!-- Search Field -->
+        <div [class]="isAdmin ? 'col-md-3' : 'col-md-5'">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-primary text-white border-end-0">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control border-primary" 
+                   placeholder="Search Order No / Invoice..." 
+                   [(ngModel)]="searchTerm" (input)="onSearchChange()">
+          </div>
+        </div>
+        
+        <!-- Admin User Selector -->
+        <div class="col-md-2" *ngIf="isAdmin">
+          <select class="form-select form-select-sm border-primary" 
+                  [(ngModel)]="selectedUserId" (change)="loadData()">
+            <option value="">-- All Users Sales --</option>
+            <option [value]="loggedInUserId">My Sales (Self)</option>
+            <option *ngFor="let user of users" [value]="user._id">
+              {{ user.name || user.username }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-2" *ngIf="isAdmin">
+          <input type="date" class="form-control form-control-sm" 
+                 [(ngModel)]="startDate" (change)="loadData()" [disabled]="searchTerm.trim().length > 0">
+        </div>
+        <div class="col-md-2" *ngIf="isAdmin">
+          <input type="date" class="form-control form-control-sm" 
+                 [(ngModel)]="endDate" (change)="loadData()" [disabled]="searchTerm.trim().length > 0">
+        </div>
+
+        <div class="col text-end">
+          <button class="btn btn-success btn-sm px-3 fw-bold shadow-sm" (click)="downloadExcel()">
+            <i class="bi bi-file-earmark-excel"></i> EXCEL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Container -->
+    <div style="height: calc(100vh - 210px); overflow-y: auto;" (scroll)="onTableScroll($event)">
+      <table class="table table-hover align-middle mb-0 border">
+        <thead class="table-dark sticky-top">
+          <tr class="small text-nowrap">
+            <th class="ps-3">Invoice No</th>
+            <th>Date</th>
+            <th>Customer Name</th>
+            <th class="text-center">Qty</th>
+            <th class="text-info">Cost Total</th>
+            <th>Grand Total</th>
+            <th>Received</th>
+            <th class="text-danger">Discount</th>
+            <th class="text-info">Net Profit</th>
+            <th class="text-center">Status</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          
+          <!-- Loading State (Center) -->
+          <tr *ngIf="isLoading">
+            <td colspan="10" class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
+              <div class="mt-2 fw-bold text-primary text-uppercase" style="letter-spacing: 1px;">
+                Loading...
+              </div>
+            </td>
+          </tr>
+
+          <!-- Data Rows (Sirf jab loading na ho) -->
+          <ng-container *ngIf="!isLoading">
+            <tr *ngFor="let sale of displayedSales">
+              <td class="ps-3 fw-bold text-primary">{{ sale.orderNo }}</td>
+              <td class="text-nowrap">{{ (sale.createdAt || sale.saleDate) | date:'dd-MM-yyyy' }}</td>
+              <td class="text-truncate" style="max-width: 150px;">
+                {{ sale.customerName || sale.customerRef?.name || 'Walk-in' }}
+              </td>
+              <td class="text-center fw-bold">{{ sale.calcQty }}</td>
+              <td class="text-info">{{ (sale.purchaseTotal || 0) | number:'1.0-2' }}</td>
+              <td class="fw-bold">{{ (sale.grandTotal || sale.subTotal) | number:'1.0-0' }}</td>
+              <td class="text-success fw-bold">{{ sale.receivedAmount | number:'1.0-0' }}</td>
+              <td class="text-danger fw-bold">{{ sale.calcDiscount | number:'1.0-0' }}</td>
+              <td class="text-info fw-bold">{{ sale.calcProfit | number:'1.0-2' }}</td>
+              <td class="text-center">
+                <span class="badge rounded-pill" 
+                      [ngClass]="((sale.grandTotal || sale.subTotal) - sale.receivedAmount) < 1 ? 'bg-success' : 'bg-danger'">
+                  {{ ((sale.grandTotal || sale.subTotal) - sale.receivedAmount) < 1 ? 'Paid' : 'Pending' }}
+                </span>
+              </td>
+              <td class="text-center text-nowrap">
+                <button class="btn btn-outline-primary btn-sm py-0" (click)="editSale(sale)" title="Edit Order">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+              </td>
+            </tr>
+          </ng-container>
+
+          <!-- Empty State -->
+          <tr *ngIf="!isLoading && displayedSales.length === 0">
+            <td colspan="10" class="text-center py-5 text-muted">
+              Record nahi mila. Is range mein koi data nahi hai.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer Summary Totals -->
+    <div class="card-footer bg-dark text-white py-2 px-3 small">
+      <div class="row align-items-center">
+        <div class="col-md-2">
+          Records: <b class="text-info">{{ salesList.length }}</b> | Qty: <b class="text-warning">{{ totalQtySum }}</b>
+        </div>
+        <div class="col-md-10 text-md-end">
+          <span class="me-3 text-uppercase">Total Bill: <span class="fw-bold text-warning">{{ totalBillSum | number:'1.0-0' }}</span></span>
+          <span class="me-3 text-uppercase">Received: <span class="fw-bold text-success">{{ totalReceivedSum | number:'1.0-0' }}</span></span>
+          <span class="me-3 text-uppercase">Discount: <span class="fw-bold text-danger">{{ totalDiscountSum | number:'1.0-0' }}</span></span>
+          <span class="text-uppercase">Net Profit: <span class="fs-6 fw-bold text-info">{{ totalProfitSum | number:'1.0-2' }}</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

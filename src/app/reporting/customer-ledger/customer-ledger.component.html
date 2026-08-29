@@ -1,0 +1,88 @@
+
+<app-generic-table
+
+[apiEndpoint]="apiEndpoint"
+[columns]="columns"
+[extraParams]="extraParams"
+
+[tableId]="tableId"
+>
+</app-generic-table>
+
+
+
+
+
+
+<!-- <div class="container-fluid">
+    <ng-container *ngIf="loading"> <app-main-loader></app-main-loader> </ng-container>
+      <div class="row">
+        <app-search [arrayObj]="fields" [collectionType]="apiEPoint" (searchQuery)="searchQuery($event)"> </app-search>
+      </div>
+      <div class="container-fluid" *ngIf="!loading && customers.length > 0">
+      <div class="row ">
+        <div class="col">
+          <div class="table-responsive fixTableHead">
+            <table class="table table-bordered table-hover shadow" id="product-table">
+              <thead class="thead-dark">
+                <tr>
+                  <th>Account Name</th>
+                  <th>PhoneNo</th>
+
+                  <th>Debit</th> 
+                  <th>Credit</th>
+                  <th>Balance</th>
+                  <th class="btn-detail no-print">Detail ledger</th>
+                  <th class="btn-detail no-print">Payement ledger</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngIf="tableloading" class="text-center" > <app-main-loader></app-main-loader> </ng-container>
+
+                <tr *ngFor="let customer of customers">
+                  <td>{{ customer.name }}</td>
+                  <td>{{ customer.phone }}</td>
+                  <td>{{ customer.amountPayable }}</td>
+                  <td>{{ customer.amountAdvanced }}</td>
+                  <td>{{ customerDebitCredit(customer)}}</td>
+                  <td class="btn-detail no-print"><button class="btn btn-primary btn-sm me-1" (click)="onViewLedger(customer)">Detail</button>
+                  </td>
+                  <td class="btn-detail no-print"><button class="btn btn-primary btn-sm" (click)="onViewAPayment(customer)">Payement Detail</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+ <div class="d-flex justify-content-end align-items-center mt-3">
+  <div class="d-flex justify-content-end align-items-center mt-3">
+    <nav aria-label="Page navigation example">
+      <ul class="pagination mb-0">
+
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button class="page-link" (click)="prevPage()" [disabled]="currentPage === 1">Previous</button>
+        </li>
+  
+        <li
+          class="page-item"
+          *ngFor="let page of visiblePages"
+          [class.active]="page === currentPage" >
+          <button class="page-link" (click)="goToPage(page)" *ngIf="page !== '...'">{{ page }}</button>
+          <span class="page-link" *ngIf="page === '...'">...</span>
+        </li>
+
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <button class="page-link" (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  
+</div>
+
+  <button (click)="printInvoiceHistory()" class="btn btn-secondary btn-sm">Print</button>
+    </div>
+</div> -->
+  
+  
+  

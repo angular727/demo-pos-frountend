@@ -1,0 +1,28 @@
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-12">
+            
+                <app-button [buttonText]="'Add Expense Category'" (buttonClick)="openModal()" class="wrap-text-btn"></app-button>
+        
+            
+            <div class="card shadow mt-1">
+                <div class="card-body">
+                    <h5 class="card-title text-center fw-bold">Expense Category List</h5>
+                    <div class="card-body text-center" *ngIf="loading">
+                        <span >Loading...</span>
+                   </div>
+                    <ol class="list-group"  *ngIf="!loading">
+                        <li *ngFor="let expense of expensecategory" class="list-group-item">{{ expense.name }}
+                            <button class="btn btn-sm btn-outline-primary me-2 float-end" (click)="onEdit('edit', expense)">Edit</button>
+                        <!-- <button class="btn btn-sm btn-outline-primary me-2 float-end" (click)="onDelete( expense)">Delete</button> -->
+                        </li>
+                    </ol>
+             
+                
+                 
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+<app-generic-table
+
+[apiEndpoint]="apiEndpoint"
+[columns]="columns"
+[extraParams]="extraParams"
+
+[tableId]="tableId"
+>
+</app-generic-table>
+
+
+<!-- <div class="col" *ngIf="!loading && salePurchaseReport.length === 0">
+    <p class="text-center">Data not found</p>
+  </div>
+  <div class="row">
+<ng-container *ngIf="loading"> <app-main-loader></app-main-loader> </ng-container>
+    
+  </div>
+  <div class="container-fluid" *ngIf="!loading">
+    <div class="row">
+      <h3 class="fw-bold text-center" id="pdf-heading">Gross Purchase and Sale</h3>
+
+      <div class="table-container" *ngIf="!loading && salePurchaseReport.length > 0">
+        <div class="table-responsive fixTableHead" (scroll)="onScroll()">
+          <table class="table table-bordered table-hover shadow" id="product-table">
+            <thead class="thead-dark">
+              <tr>
+                <th>Date </th>
+                <th>Total Purchase</th>
+                <th>Total Sale</th>
+                <th>Detail</th>
+          
+            
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let sale of salePurchaseReport" >
+                <td>{{ sale.date | date }}</td>
+
+                <td>{{ sale.purchase?.gross || '--'}}</td>
+                <td>{{ sale.sale?.gross || '--'}}</td>
+                <td>
+                  <button class="btn btn-primary btn-sm" (click)="detailView(sale)">Detail</button>
+                </td>
+            
+                
+              </tr>
+           
+            </tbody>
+           
+          </table>
+        </div>
+      </div>
+    </div>
+  </div> -->
+  
+  
+  
+    

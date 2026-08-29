@@ -1,0 +1,117 @@
+<div class="container">
+ 
+    <h3 class="fw-bold text-center">Payment Ledger</h3>
+  
+    <div class="row no-print">
+    
+     <!--    <div class="mb-3 mt-2 col-md-3">
+        <ng-select
+          placeholder="Customer Name"
+          id="customerName"
+          [items]="options"
+          (change)="onProductSelect($event)"
+          bindLabel="name"
+          (search)="onSearch($event)"
+          required
+        ></ng-select>
+      </div>
+  -->
+      <div class="col-md-9">
+        <app-search [arrayObj]="fields" [collectionType]="apiEPoint" (searchQuery)="searchQuery($event)"></app-search>
+      </div>
+    </div> 
+    <div class="col mt-5" *ngIf="!loading && invoiceHistory.length === 0">
+      <p class="text-center fw-blod">Data not found</p>
+    </div>
+    <div class="col" *ngIf="loading">
+      <app-loader></app-loader>
+    </div>
+      
+   
+    <div id="invoice-table" *ngIf="!loading && invoiceHistory.length>0">
+      <div class="row ">
+        <div class="text-end">
+         <span class="mx-3">From:</span>   {{ searchQueryObj.startDate }}  <span class="mx-3">To:  </span>  {{ searchQueryObj.endDate }}
+        </div>
+      <hr>
+      </div>
+      <div *ngIf="invoiceHistory.length > 0">
+        <div class="row print-row" style="border-bottom: 1px solid black;" >
+          <div class="text-start col-md-6 account-name">Account Name: {{ accountName }}</div>
+          <div class="text-end col-md-6 opening-balance" > <h5 class="fw-blod text-primary">Opening Balance: {{ previousePayable }}</h5> </div>
+     
+        </div>
+        
+     
+      </div>
+      <!-- Invoice History Table -->
+      <table class="table table-striped -borderless border bg-light rounded" id="product-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Invoice No</th>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Debit</th>
+            <th>Credit</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let invoice of invoiceHistory" >
+            <ng-container *ngIf="invoice">
+            <tr>
+              <td >{{invoice.saleDate ? (invoice.saleDate | date) : '' }}</td>
+              <td>{{ invoice.orderNo }}</td>
+              <ng-container *ngIf="invoice?.entityType == 'Customer'">
+                <td>
+                  <span *ngIf="invoice.reason == 'openingBalance'">Opening Balance</span>
+                  <span *ngIf="invoice.reason == 'invoice'">Invoice Remaining</span>
+                  <span *ngIf="invoice.reason == 'saleReturn'">Sale Return</span>
+                  <span *ngIf="invoice.reason == 'customer'">Customer Transaction</span>
+                </td>
+                <td></td>
+                <td>{{ invoice.price }}</td>
+                <td>{{ invoice.debit || 0 }}</td>
+                <td>{{ invoice.credit || 0 }}</td>
+                <td>{{ invoice.balance }}</td>
+              </ng-container>
+            </tr>
+  
+            <!-- Sales Details -->
+            <tr *ngFor="let sale of invoice.saleRef">
+              <td></td>
+              <td></td>
+              <td>
+                {{ sale.stockRef.productRef.name }}
+                <app-cross-sign *ngIf="sale.crossSign"
+                  [topLeft]="sale?.topLeft"
+                  [topRight]="sale?.topRight"
+                  [bottomLeft]="sale?.bottomLeft"
+                  [bottomRight]="sale?.bottomRight">
+                </app-cross-sign>
+              </td>
+              <td>{{ sale.saleQuantity }}</td>
+              <td>{{ sale.totalPrice }}</td>
+              <td>{{ sale.debit || 0 }}</td>
+              <td>{{ sale.credit || 0 }}</td>
+              <td>{{ sale.balance }}</td>
+            </tr>
+            </ng-container>
+          </ng-container>
+        </tbody>
+       
+      </table>
+    </div>
+  
+    <!-- Print and Download Buttons -->
+    <div class="row" *ngIf="invoiceHistory.length > 0">
+      <div class="col-sm-3 my-2">
+        <button class="no-print btn btn-primary btn-sm" (click)="printInvoiceHistory()">Print</button>
+      </div>
+    </div>
+    
+    <!-- <button (click)="downloadAsPDF()" class="btn btn-secondary btn-sm">Download PDF</button> -->
+  </div>
+  

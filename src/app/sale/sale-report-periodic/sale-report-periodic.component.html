@@ -1,0 +1,133 @@
+<div class="container-fluid bg-light p-3 min-vh-100">
+  
+  <!-- 1. TOP FILTER & SEARCH BAR -->
+  <div class="card shadow-sm border-0 mb-4 p-3 bg-white">
+    <form [formGroup]="filterForm" class="row g-2 align-items-end">
+      <!-- Date From -->
+      <div class="col-md-2">
+        <label class="small fw-bold text-muted text-uppercase">From Date</label>
+        <div class="input-group">
+          <input class="form-control" formControlName="startDate" ngbDatepicker #d1="ngbDatepicker" (click)="d1.toggle()" placeholder="yyyy-mm-dd">
+          <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
+        </div>
+      </div>
+      <!-- Date To -->
+      <div class="col-md-2">
+        <label class="small fw-bold text-muted text-uppercase">To Date</label>
+        <div class="input-group">
+          <input class="form-control" formControlName="endDate" ngbDatepicker #d2="ngbDatepicker" (click)="d2.toggle()" placeholder="yyyy-mm-dd">
+          <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
+        </div>
+      </div>
+      <!-- Fetch Button -->
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100 fw-bold" (click)="loadReport()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          FETCH DATA
+        </button>
+      </div>
+      <!-- Search Input -->
+      <div class="col-md-6">
+        <label class="small fw-bold text-primary text-uppercase">Live Search (Product Name or ID)</label>
+        <div class="input-group">
+          <span class="input-group-text bg-primary text-white"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control border-primary shadow-sm" 
+                 placeholder="Type here to filter tables by product..." 
+                 [(ngModel)]="searchTerm" [ngModelOptions]="{standalone: true}">
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="loading" class="text-center p-5">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+    <h5 class="mt-3 text-muted text-uppercase fw-bold">Gathering Daily Sales Data...</h5>
+  </div>
+
+  <!-- 2. MAIN LOOP: Har Date ka Table alag box mein -->
+  <!-- groupedData ke har item (date) par loop chal raha hai -->
+  <ng-container *ngFor="let day of groupedData">
+    
+    <!-- Table Wrapper: Sirf tab dikhao jab is date mein search match ho -->
+    <div class="card shadow mb-5 border-dark overflow-hidden" 
+         *ngIf="getFilteredProducts(day.products).length > 0">
+      
+      <!-- DATE HEADER: Black Bar for each date -->
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 fw-bold">
+          <i class="bi bi-calendar-check text-warning me-2"></i>
+          DATE: {{ day.dateTitle | date:'dd MMMM yyyy (EEEE)' }}
+        </h5>
+        <span class="badge bg-primary px-3 py-2 fs-6 shadow-sm">
+          {{ getFilteredProducts(day.products).length }} Items Sold
+        </span>
+      </div>
+
+      <!-- Table Content -->
+      <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+        <table class="table table-bordered table-hover align-middle mb-0">
+          <!-- Table Head: Har date ke liye alag -->
+          <thead class="bg-light sticky-top shadow-sm" style="top: 0; z-index: 10;">
+            <tr class="small fw-bold text-uppercase text-secondary text-nowrap">
+              <th class="ps-3 text-center" style="width: 80px;">ID</th>
+              <th style="min-width: 250px;">Product Name</th>
+              <th class="text-center">Orders</th>
+              <th class="text-center">Qty Sold</th>
+              <th class="text-end">Cost Price</th>
+              <th class="text-end">Avg Sale</th>
+              <th class="text-end">Revenue</th>
+              <th class="text-end text-success">Gross Profit</th>
+              <th class="text-end text-danger">Discount</th>
+              <th class="text-end pe-3">Net Profit</th>
+            </tr>
+          </thead>
+          
+          <tbody>
+            <!-- Is specific date ke products ka loop -->
+            <tr *ngFor="let p of getFilteredProducts(day.products)">
+              <td class="ps-3 text-center text-muted fw-bold">{{ p.displayId }}</td>
+              <td class="fw-bold text-dark">{{ p.productName }}</td>
+              <td class="text-center">{{ p.orders }}</td>
+              <td class="text-center fw-bold text-primary bg-light">{{ p.qty }}</td>
+              <td class="text-end text-muted small">{{ p.cost | number:'1.2-2' }}</td>
+              <td class="text-end small">{{ p.avgPrice | number:'1.2-2' }}</td>
+              <td class="text-end fw-bold">{{ p.revenue | number:'1.2-2' }}</td>
+              <td class="text-end text-success fw-bold">{{ p.gProfit | number:'1.2-2' }}</td>
+              <td class="text-end text-danger">{{ p.discount | number:'1.2-2' }}</td>
+              <td class="text-end pe-3 fw-bold" [ngClass]="p.netProfit >= 0 ? 'text-success' : 'text-danger'">
+                {{ p.netProfit | number:'1.2-2' }}
+              </td>
+            </tr>
+          </tbody>
+
+          <!-- Table Footer: Sirf is 1 Table (Date) ka total -->
+          <tfoot class="table-warning border-top border-dark fw-bold sticky-bottom">
+            <tr class="text-dark">
+              <td colspan="2" class="ps-3 text-uppercase">
+                Total for {{ day.dateTitle | date:'dd MMM' }}
+              </td>
+              <td class="text-center">{{ day.totals.orders }}</td>
+              <td class="text-center text-primary">{{ day.totals.qty }}</td>
+              <td class="text-end text-muted">{{ day.totals.cost | number:'1.2-2' }}</td>
+              <td class="text-end">---</td>
+              <td class="text-end">{{ day.totals.rev | number:'1.2-2' }}</td>
+              <td class="text-end text-success">{{ day.totals.gProfit | number:'1.2-2' }}</td>
+              <td class="text-end text-danger">{{ day.totals.disc | number:'1.2-2' }}</td>
+              <td class="text-end pe-3 fs-6 text-primary border-start border-dark">
+                {{ day.totals.net | number:'1.2-2' }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Empty State: Jab koi data na mile -->
+  <div *ngIf="!loading && (groupedData.length === 0)" class="alert alert-info text-center shadow-sm py-4">
+    <i class="bi bi-exclamation-circle fs-2 d-block mb-2"></i>
+    <span class="fw-bold">No sale records found for the selected date range.</span>
+  </div>
+
+</div>

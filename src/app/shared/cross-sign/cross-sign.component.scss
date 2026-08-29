@@ -1,0 +1,75 @@
+.table-cell {
+    position: relative;
+    width: 100px; /* Adjust the size as needed */
+    height: 50px; /* Adjust the size as needed */
+    // border: 1px solid black;
+  }
+  
+  .quadrant {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px; /* Adjust font size as needed */
+  }
+  
+  .top-left {
+    top: 0;
+    left: 0;
+    border-bottom: 1px solid black;
+    border-right: 1px solid black;
+  }
+  
+  .top-right {
+    top: 0;
+    right: 0;
+    border-bottom: 1px solid black;
+    border-left: 1px solid black;
+  }
+  
+  .bottom-left {
+    bottom: 0;
+    left: 0;
+    border-top: 1px solid black;
+    border-right: 1px solid black;
+  }
+  
+  .bottom-right {
+    bottom: 0;
+    right: 0;
+    border-top: 1px solid black;
+    border-left: 1px solid black;
+  }
+  
+  .cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  
+  .cross::before, .cross::after {
+    content: '';
+    position: absolute;
+    background-color: black; /* Adjust color as needed */
+  }
+  
+  .cross::before {
+    width: 2px; /* Adjust thickness as needed */
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  
+  .cross::after {
+    height: 2px; /* Adjust thickness as needed */
+    width: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  

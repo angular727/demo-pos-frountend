@@ -1,0 +1,83 @@
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-bold small">Search</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control border-start-0" [(ngModel)]="searchTerm" (input)="applyFilters()" placeholder="Search expenses...">
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label fw-bold small">Category</label>
+          <select class="form-select" [(ngModel)]="selectedCategory" (change)="applyFilters()">
+            <option *ngFor="let cat of categories" [value]="cat">{{cat}}</option>
+          </select>
+        </div>
+
+        <div class="col-md-5 text-md-end">
+          <div class="bg-primary bg-opacity-10 p-2 px-3 rounded-3 border border-primary border-opacity-25 d-inline-block">
+            <span class="text-primary small fw-bold d-block">TOTAL ({{ months[selectedMonth].name }} {{ selectedYear }})</span>
+            <h2 class="text-primary fw-bold mb-0">PKR {{ totalAmount | number }}</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+        <div class="btn-group shadow-sm bg-white rounded">
+          <button *ngFor="let y of years" (click)="selectYear(y)" [class.btn-primary]="selectedYear === y" [class.btn-light]="selectedYear !== y" class="btn btn-sm px-3">
+            {{ y }}
+          </button>
+        </div>
+        <div class="ms-md-auto d-flex flex-wrap gap-1">
+          <button *ngFor="let m of months" (click)="selectMonth(m.value)" 
+                  [class.btn-info]="selectedMonth === m.value" 
+                  [class.btn-outline-secondary]="selectedMonth !== m.value" 
+                  class="btn btn-sm px-3 rounded-pill border-0"
+                  [style.color]="selectedMonth === m.value ? 'white' : ''">
+            {{ m.name }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card border-0 shadow-sm overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-dark text-white">
+          <tr>
+            <th class="ps-4 py-3">Date</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Method</th>
+            <th>Description</th>
+            <th class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white">
+          <tr *ngFor="let item of filteredExpenses">
+            <td class="ps-4">
+              <span class="fw-bold d-block">{{ item.date | date:'dd' }}</span>
+              <span class="text-muted small">{{ item.date | date:'MMM yyyy' }}</span>
+            </td>
+            <td class="fw-bold">{{ item.name }}</td>
+            <td><span class="badge rounded-pill bg-light text-dark border px-3">{{ item.expenseCategoryRef?.name }}</span></td>
+            <td class="small text-muted">{{ item.paymentMethod?.accountTitle }}</td>
+            <td class="text-truncate small text-muted" style="max-width: 200px;">{{ item.description }}</td>
+            <td class="text-end fw-bold text-danger">Rs. {{ item.amount | number }}</td>
+          </tr>
+          
+          <tr *ngIf="filteredExpenses.length === 0">
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-folder-x display-4 opacity-25"></i>
+              <p class="mt-2">No expenses found for this selection.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>

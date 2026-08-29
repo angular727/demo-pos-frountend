@@ -1,0 +1,122 @@
+<!-- Component Template -->
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-12 col-lg-10">
+            <div class="card border-0 shadow-lg rounded-3">
+                <!-- Header - Now just contains close button -->
+                <div class="card-header border-0 bg-gradient position-relative py-2 print-hide ">
+                    <div class="d-flex justify-content-end">
+                        <button class="btn-close" (click)="closeModal()"></button>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Product Header Section -->
+                    <div class="text-center mb-4 print-hide ">
+                        <h3 class="product-title mb-2">{{ product.name }}</h3>
+                        <span class="badge bg-light text-primary me-2">{{ product.categoryName }}</span>
+                        <span class="badge bg-light text-secondary">{{ product.caseType }}</span>
+                    </div>
+                    
+                    <!-- Main Content Grid -->
+                    <div class="row g-3">
+                        <!-- Product Images Gallery -->
+                        <div class="col-md-6 print-hide ">
+                            <div class="product-gallery">
+                                <div class="row g-3">
+                                    <div *ngFor="let img of product.images; let i = index" 
+                                         class="col-6" 
+                                         [class.col-12]="product.images.length === 1">
+                                        <div class="image-container rounded-3 overflow-hidden">
+                                            <img [src]="img" 
+                                                 [alt]="product.name + ' image ' + (i + 1)"
+                                                 class="img-fluid w-100 h-100 object-fit-cover">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Information -->
+                        <div class="col-md-6">
+                            <div class="product-info">
+                                <!-- Key Details Grid -->
+                                <div class="info-grid mb-4 print-hide ">
+                                    <div class="info-item">
+                                        <label class="text-muted mb-1">Brand</label>
+                                        <p class="mb-0 fw-medium">{{ product.brand }}</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted mb-1">Package Type</label>
+                                        <p class="mb-0 fw-medium">{{ product.packType }}</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted mb-1">Unit Per Pack</label>
+                                        <p class="mb-0 fw-medium">{{ product.unitPerpack }}</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted mb-1">Limit</label>
+                                        <p class="mb-0 fw-medium">{{ product.limit }}</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted mb-1">Cross Sign</label>
+                                        <p class="mb-0 fw-medium">{{ product.crossSign }}</p>
+                                    </div>
+                                </div>
+
+                                   <!-- Barcode -->
+                            <!-- <div class="sticker" id="barcodeToPrint">
+                                 <div>{{ product.name }}</div>
+                                <app-barcode-print [value]="product.barcode"></app-barcode-print>
+                               
+                            </div> -->
+<div class="barcode-display" >
+  <label>Current Barcode:</label>
+
+<div id="barcodeToPrint">
+  <ngx-barcode
+    [bc-value]="product.barcode"
+    [bc-format]="'CODE128'"
+    [bc-display-value]="true"
+    [bc-width]="2"
+    [bc-height]="50"         
+    [bc-font-size]="16"       
+    [bc-text-margin]="2"
+    [bc-line-color]="'#000'"
+    style="display: block; width: 100%;">
+  </ngx-barcode>
+
+ 
+
+
+
+  </div>
+
+  <button type="button" class="btn btn-success btn-sm mt-2" (click)="onPrint()">
+    <i class="bi bi-printer"></i> Print Barcode
+  </button>
+</div>
+                             
+
+
+                                
+                                <div class="mb-4 print-hide ">
+                                    <h6 class="fw-bold mb-2">Description</h6>
+                                    <p class="text-muted mb-0">{{ product.description || 'No description available' }}</p>
+                                </div>
+
+                                <!-- Timestamps -->
+                                <div class="timestamps mt-auto print-hide ">
+                                    <div class="d-flex justify-content-between text-muted small">
+                                        <span>Created: {{ product.createdAt | date:'MMM d, yyyy' }}</span>
+                                        <!-- <span>Updated: {{ product.updatedAt | date:'MMM d, yyyy' }}</span> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,41 @@
+
+
+
+
+<div class="container-fluid">
+    <div class="row">
+      <div class="text-end p-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="activeModal.close('Close click')"><i class="bi bi-x"></i></button>
+      </div>
+  </div>
+<h3 class="fw-blod text-center" id="pdf-heading"><b></b>Transaction List [{{totalCount}}]</h3>
+
+<div class="table-responsive shadow">
+  <table class="table table-bordered table-hover">
+    <thead class="thead-dark">
+      <tr>
+        <th>Reason</th>
+        <!-- <th>Reason ID</th> -->
+       
+        <th>Payment Made By</th>
+        <th>Account Title</th>
+        <th>Ammount Payable</th>
+        <th>Received Payment</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let transaction of transaction">
+        <td>{{ transaction.reason }}</td>
+        <!-- <td>{{ transaction.reasonId }}</td> -->
+      
+        <td>{{ transaction.paymentMadeBy }}</td>
+        <td>{{ transaction.accountTitle }}</td>
+        <td>{{ transaction.debit }}</td>
+        <td>{{ transaction.credit }}</td>
+        <td>{{ transaction.createdAt | date }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</div>

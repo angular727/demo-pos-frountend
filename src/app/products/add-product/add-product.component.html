@@ -1,0 +1,251 @@
+<div class="row me-2 mt-2">
+  <div class="text-end">
+    <button class="btn btn-close" (click)="closeModal()"></button>
+    <h2 class="fw-blod text-center">{{ message }}</h2>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+
+      <!-- Name & Brand -->
+      <div class="row">
+        <div class="form-group mb-3 col-md-6">
+          <label for="name">Product Name <i class="bi bi-asterisk text-danger"></i></label>
+          <input type="text" class="form-control shadow-sm" id="name" formControlName="name" placeholder="Name">
+          <div *ngIf="productForm.get('name').invalid && productForm.get('name').touched" class="text-danger">
+            <span *ngIf="productForm.get('name').errors?.['required']">Name is required</span>
+            <span *ngIf="productForm.get('name').errors?.['nameExists']">This product name already exists</span>
+          </div> 
+        </div>
+
+                <div class="form-group mb-3 col-md-6">
+          <label for="ProductsNameurdu">Product Name Urdu <i class="bi bi-asterisk text-danger"></i></label>
+          <input type="text" class="form-control shadow-sm" id="ProductsNameurdu" formControlName="ProductsNameurdu" placeholder="Product Name urdu">
+          <div *ngIf="productForm.get('ProductsNameurdu').invalid && productForm.get('ProductsNameurdu').touched" class="text-danger">
+            <span *ngIf="productForm.get('ProductsNameurdu').errors?.['required']">Name is required</span>
+            <span *ngIf="productForm.get('ProductsNameurdu').errors?.['nameExists']">This product name already exists</span>
+          </div> 
+        </div>
+
+        <div class="form-group mb-3 col-md-6">
+          <label for="brand">Brand <i class="bi bi-asterisk text-danger"></i></label>
+          <input type="text" class="form-control shadow-sm" id="brand" formControlName="brand" placeholder="Brand">
+          <div *ngIf="productForm.get('brand').invalid && productForm.get('brand').touched" class="text-danger">
+            Brand is required
+          </div>
+        </div>
+      </div>
+
+      <!-- Barcode Type -->
+      <!-- <div class="form-group mb-3">
+        <label for="barcodeType">Barcode Type</label>
+        <select id="barcodeType" formControlName="barcodeType" class="form-control">
+          <option value="EAN13">EAN-13</option>
+          <option value="CODE128">CODE128</option>
+          <option value="UPCA">UPC-A</option>
+        </select>
+      </div> -->
+
+      <!-- Barcode Input -->
+  <!-- Barcode Input -->
+<div class="form-group mb-3">
+  <label>Barcode</label>
+  <div class="input-group">
+    <input type="text" formControlName="barcode" class="form-control" placeholder="Enter or Scan Barcode" #barcodeInput>
+    <button type="button" class="btn btn-primary" (click)="generateBarcode()">Generate</button>
+  </div>
+</div>
+
+<div *ngIf="generatedBarcode" class="mt-2 text-success">
+  Generated: {{ generatedBarcode }}
+</div>
+
+<!-- <div class="barcode-display" *ngIf="generatedBarcode">
+  <label>Current Barcode:</label>
+  <div class="barcode-preview" id="barcodeToPrint">
+    <ngx-barcode [bc-value]="generatedBarcode" [bc-display-value]="true" [bc-width]="2" [bc-height]="50"></ngx-barcode>
+  </div>
+  
+ 
+  <button type="button" class="btn btn-success btn-sm mt-2" (click)="printBarcode()">
+    <i class="bi bi-printer"></i> Print Barcode
+  </button>
+</div> -->
+<div class="barcode-display" *ngIf="generatedBarcode">
+  <label>Current Barcode:</label>
+<div id="barcodeToPrint">
+  <ngx-barcode
+    [bc-value]="generatedBarcode"
+    [bc-format]="'CODE128'"
+    [bc-display-value]="true"
+    [bc-width]="2"
+    [bc-height]="50"         
+    [bc-font-size]="16"       
+    [bc-text-margin]="2"
+    [bc-line-color]="'#000'"
+    style="display: block; width: 100%;">
+  </ngx-barcode>
+  </div>
+  <button type="button" class="btn btn-success btn-sm mt-2" (click)="printBarcode()">
+    <i class="bi bi-printer"></i> Print Barcode
+  </button>
+</div>
+
+
+
+
+      <div class="row">
+        <div class="form-group mb-3 col-md-6">
+          <label>Select Category <i class="bi bi-asterisk text-danger"></i></label>
+          <ng-select 
+            [items]="categories"
+            bindLabel="name"
+            [multiple]="false"
+            formControlName="categoryRef"
+            (change)="onCategoryChange($event)"
+            placeholder="Select Category">
+          </ng-select>
+          <div *ngIf="productForm.get('categoryRef').invalid && productForm.get('categoryRef').touched" class="text-danger">
+            Category is required
+          </div>
+        </div>
+
+        <div class="form-group mb-3 col-md-6">
+          <label>Select Subcategory</label>
+          <ng-select 
+            [items]="productForm.get('categoryRef')?.value?.subcategories"
+            bindLabel="."
+            [multiple]="false"
+            formControlName="subcategory"
+            placeholder="Select Subcategory">
+          </ng-select>
+          <div *ngIf="productForm.get('subcategory').invalid && productForm.get('subcategory').touched" class="text-danger">
+            Subcategory is required
+          </div>
+        </div>
+      </div>
+
+      <!-- Unit & Packing -->
+      <div class="row">
+        <div class="mb-3 col-md-6">
+          <label class="text-muted">Unit <i class="bi bi-asterisk text-danger"></i></label>
+          <select class="form-select shadow-sm" formControlName="unit">
+            <option value="" disabled selected>Select unit</option>
+            <option *ngFor="let option of units" [value]="option">{{ option }}</option>
+          </select>
+          <div *ngIf="productForm.get('unit').invalid && productForm.get('unit').touched" class="text-danger">
+            Unit is required
+          </div>
+        </div>
+
+        <div class="form-group mb-3 col-md-6">
+          <label>Select Packing Type <i class="bi bi-asterisk text-danger"></i></label>
+          <select class="form-select shadow-sm" formControlName="packType">
+            <option *ngFor="let box of packingType" [value]="box">{{ box }}</option>
+          </select>
+          <div *ngIf="productForm.get('packType').invalid && productForm.get('packType').touched" class="text-danger">
+            Packing type is required
+          </div>
+        </div>
+
+        <div class="form-group mb-3 col-md-6" *ngIf="productForm.get('packType').value !== 'none' && productForm.get('packType').value">
+          <label>Unit Quantity per Pack <i class="bi bi-asterisk text-danger"></i></label>
+          <input type="number" class="form-control shadow-sm" formControlName="unitPerpack" placeholder="Units">
+          <div *ngIf="productForm.get('unitPerpack').invalid && productForm.get('unitPerpack').touched" class="text-danger">
+            Unit quantity is required
+          </div>
+        </div>
+      </div>
+
+      <!-- Limit & Variation -->
+      <div class="row">
+        <div class="form-group mb-3 col-md-6">
+          <label>Limit <i class="bi bi-asterisk text-danger"></i></label>
+          <input type="number" class="form-control shadow-sm" formControlName="limit" placeholder="Limit">
+          <div *ngIf="productForm.get('limit').invalid && productForm.get('limit').touched" class="text-danger">
+            Limit is required
+          </div>
+        </div>
+
+        <div class="form-group mb-3 col-md-6">
+          <label>Variation</label>
+          <input type="text" class="form-control shadow-sm" formControlName="variation" placeholder="Variation">
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group mb-3">
+        <label>Description </label>
+        <textarea type="text" class="form-control shadow-sm" formControlName="description" placeholder="Description"></textarea>
+      </div>
+
+  
+
+
+
+
+
+
+
+
+
+
+
+      <!-- Description ke baad ya kahin bhi jahan suit kare -->
+<div class="form-group mb-3">
+  <label class="fw-bold">Product Image</label>
+  <input type="file" class="form-control shadow-sm" (change)="onFileSelected($event)" accept="image/*">
+  
+  <!-- Loader -->
+  <div *ngIf="imageLoading" class="mt-2 text-primary">
+    <span class="spinner-border spinner-border-sm"></span> Uploading...
+  </div>
+
+  <!-- Preview -->
+  <div *ngIf="productForm.get('images')?.value" class="mt-2">
+    <img [src]="productForm.get('images').value" width="100" class="img-thumbnail">
+    <button type="button" class="btn btn-danger btn-sm ms-2" (click)="productForm.patchValue({images: ''})">Remove</button>
+  </div>
+</div>
+
+<!-- Status Radio Buttons -->
+<div class="form-group mb-3">
+  <label class="fw-bold">Status <i class="bi bi-asterisk text-danger"></i></label>
+  <div class="d-flex gap-3 mt-2">
+    <div class="form-check">
+      <input class="form-check-input" type="radio" value="active" id="active" formControlName="status">
+      <label class="form-check-label" for="active">Active</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" value="inactive" id="inactive" formControlName="status">
+      <label class="form-check-label" for="inactive">Inactive</label>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+      <div class="text-end my-2">
+        <button 
+          type="submit" 
+          class="btn btn-primary btn-sm" 
+          [disabled]="productForm.invalid || isSubmitting || imageLoading">
+          Submit
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm ms-2"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+<!-- <button (click)="submitxl()">xl json add prodcut</button> -->
+
+

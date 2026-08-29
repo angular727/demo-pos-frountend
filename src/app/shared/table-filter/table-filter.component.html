@@ -1,0 +1,73 @@
+<!-- 
+ <ng-select  [items]="companies"  bindLabel="name" appendTo="body" 
+ [addTag]="addTagFn"  [(ngModel)]="selectedCompanies" 
+     [addTagText]="addText()" [hideSelected]="false"
+   (change)="onChange($event)"
+     clearAllText="Clear" >  -->
+
+     <!-- <ng-select 
+  [items]="companies"
+  bindLabel="name" 
+  appendTo="body"
+  [multiple]="true"
+  [addTag]="addTagFn"
+  [(ngModel)]="selectedCompanies"
+  [addTagText]="addText()"
+  [hideSelected]="false"
+  (change)="onChange($event)"
+  clearAllText="Clear"> -->
+
+    <!-- <ng-template ng-label-tmp let-item="item">
+        <span >{{selectedCompanies }}</span>
+    </ng-template> -->
+    <!-- <ng-template ng-option-tmp let-item="item" let-search="searchTerm" let-index="index">
+          <span >{{  ' (' + selectedCompanies + ')' }}</span>
+    </ng-template> -->
+  
+    <!-- <ng-template ng-option-tmp let-item="item" let-index="index">
+      <div *ngIf="item.tag; else normalOption">
+          <i class="fa fa-plus"></i> <b class="text-primary">{{item.name}}</b>
+      </div>
+      <ng-template ng-dropdown-panel-items #normalOption>
+         {{"Add " + item.name}}
+      </ng-template>
+  </ng-template>
+  </ng-select> -->
+  <ng-select 
+  [items]="companies"
+  bindLabel="name" 
+  appendTo="body"
+  [multiple]="true"
+  [addTag]="addTagFn"
+  [(ngModel)]="selectedCompanies"
+  [addTagText]="addText()"
+  [hideSelected]="false"
+  (change)="onChange($event)"
+  clearAllText="Clear">
+
+  <!-- <ng-template ng-option-tmp let-item="item" let-index="index">
+    <div *ngIf="item.tag; else predefinedOption">
+      <i class="fa fa-plus"></i> <b class="text-primary">{{item.name}}</b>
+    </div>
+    <ng-template #predefinedOption>
+      <div class="d-flex align-items-center">
+        <span *ngIf="item.isCustom" class="badge badge-info mr-2">Custom</span>
+        {{item.name}}
+      </div>
+    </ng-template>
+  </ng-template> -->
+
+  <!-- Optional: Custom template for selected items -->
+  <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+    <div class="ng-value" *ngFor="let item of items">
+      <span class="ng-value-label">
+        <span *ngIf="item.isCustom" class="badge badge-info mr-1">Custom</span>
+        {{item.name}}
+      </span>
+      <span class="ng-value-icon right" (click)="clear(item)">×</span>
+    </div>
+  </ng-template>
+</ng-select>
+
+  
+  

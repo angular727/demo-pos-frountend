@@ -1,0 +1,15 @@
+<div class="user-header" >
+  <div class="user-info" (click)="toggleUserMenu()" [class.open]="isUserMenuOpen">
+    <!-- <img [src]="user.avatar || '../../../assets/logo.png'" alt="User avatar" class="user-avatar"> -->
+    <i class="bi bi-person"></i>
+    <!-- <span class="user-name" [class.d-none]="isCollapsed && !isHovered"> Admin {{ user.name }}</span> -->
+    <span class="user-name" [class.d-none]="isCollapsed && !isHovered"> {{userName}}</span>
+
+  </div>
+  <div class="user-menu" [class.show]="isUserMenuOpen">
+    <a (click)="logoutUser()" class="logout-option">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Logout</span>
+    </a>
+  </div>
+</div>

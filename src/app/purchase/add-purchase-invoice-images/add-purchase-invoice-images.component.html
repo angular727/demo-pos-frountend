@@ -1,0 +1,85 @@
+<div class="container ">
+    <div class="card shadow-lg">
+      <div class="card-header bg-primary text-white text-center mt-2">
+        <div class="row align-items-center">
+          <!-- Title aligned to the left -->
+          <div class="col text-start">
+            <h3 class="m-0">Purchase Invoice Upload</h3>
+          </div>
+          
+          <!-- Close button aligned to the right -->
+          <div class="col text-end">
+            <button class="btn btn-close bg-white" (click)="closeModal()"></button>
+          </div>
+        </div>
+      
+      </div>
+      
+      <div class="card-body">
+        <form [formGroup]="invoiceForm" (ngSubmit)="onSubmit()">
+          <div class="mb-2">
+            <label for="title" class="form-label">Invoice No</label>
+            <input 
+              id="title" 
+              type="text" 
+              class="form-control" 
+              formControlName="invoiceNo" 
+              placeholder="Enter invoiceNo" />
+            <div class="text-danger" *ngIf="invoiceForm.get('invoiceNo')?.invalid && invoiceForm.get('invoiceNo')?.touched">
+              Title is required (minimum 3 characters).
+            </div>
+          </div>
+
+          <!-- Title Field -->
+          <div class="mb-2">
+            <label for="title" class="form-label">Title</label>
+            <input 
+              id="title" 
+              type="text" 
+              class="form-control" 
+              formControlName="title" 
+              placeholder="Enter title" />
+            <div class="text-danger" *ngIf="invoiceForm.get('title')?.invalid && invoiceForm.get('title')?.touched">
+              Title is required (minimum 3 characters).
+            </div>
+          </div>
+  
+          <!-- Description Field -->
+          <div class="mb-2">
+            <label for="description" class="form-label">Description</label>
+            <textarea 
+              id="description" 
+              rows="4" 
+              class="form-control" 
+              formControlName="description" 
+              placeholder="Enter description"></textarea>
+            <div class="text-danger" *ngIf="invoiceForm.get('description')?.invalid && invoiceForm.get('description')?.touched">
+              Description is required (max 500 characters).
+            </div>
+          </div>
+  
+          <!-- Image Field -->
+          <div class="mb-2">
+            <!-- <label for="image" class="form-label">Upload Image</label> -->
+            <div>
+              <app-upload-image (imageUrlEvent)="onImageUpload($event)" 
+              (loading)="onLoading($event)"
+              [incomingImages]="productImages"></app-upload-image>
+            </div>
+         
+          </div>
+  
+          <!-- Submit Button -->
+          <div class="text-end">
+            <button 
+              type="submit" 
+              class="btn btn-primary btn-sm" 
+              [disabled]="invoiceForm.invalid">
+              {{ dataId ? 'Update' : 'Submit' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  

@@ -1,0 +1,170 @@
+
+.quotation-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.card {
+  border: none;
+  border-radius: 8px;
+  transition: box-shadow 0.3s ease;
+  overflow: visible; /* Ensure card doesn't clip dropdown */
+  position: relative; /* Establish stacking context */
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  border-radius: 8px 8px 0 0;
+  padding: 1.5rem;
+}
+
+.card-body {
+  padding: 2rem;
+  overflow: visible; /* Prevent clipping in card body */
+}
+
+.form-label {
+  font-weight: 500;
+  color: #333;
+}
+
+.form-control {
+  border-radius: 6px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+}
+
+.table {
+  background-color: #fff;
+  border-radius: 6px;
+  overflow: visible !important; /* Override any clipping */
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+  padding: 12px;
+  position: relative; /* Positioning context for dropdown */
+}
+
+.table-hover tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.table-responsive {
+  overflow: visible !important; /* Ensure no clipping of dropdown */
+}
+.table-responsive {
+    z-index: 500 !important; /* Lower than dropdown's 2000 */
+  }
+.btn-outline-primary,
+.btn-outline-danger {
+  border-radius: 6px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+  background-color: #007bff;
+  color: #fff;
+}
+
+.btn-outline-danger:hover {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.btn-primary {
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-weight: 500;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+}
+
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.text-primary {
+  font-weight: 600;
+}
+
+.custom-ng-select {
+  position: relative;
+  z-index: 1000; /* High z-index for select container */
+
+  .ng-select-container {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    &.ng-invalid.ng-touched {
+      border-color: #dc3545;
+    }
+  }
+
+  .ng-dropdown-panel {
+    position: absolute !important; /* Absolute positioning to break out of table */
+    top: 100%; /* Position below the input */
+    left: 0;
+    z-index: 2000 !important; /* Higher z-index to appear above everything */
+    width: 350px; /* Slightly wider for better readability */
+    max-height: 300px;
+    overflow-y: auto;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background-color: #fff;
+  }
+
+  .ng-option {
+    padding: 8px 12px;
+    &:hover {
+      background-color: #f8f9fa;
+    }
+  }
+}
+
+.product-option {
+  padding: 8px;
+  .product-name {
+    font-weight: 500;
+  }
+  .product-details {
+    font-size: 0.85rem;
+    color: #6c757d;
+    .locations {
+      margin-top: 4px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .table-responsive {
+    font-size: 0.9rem;
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+  }
+
+  .custom-ng-select {
+    .ng-dropdown-panel {
+      width: 100%; /* Full width on mobile */
+    }
+  }
+}

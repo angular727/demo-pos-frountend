@@ -1,0 +1,349 @@
+
+<form [formGroup]="productForm">
+  <div class="sticky-top-customer">
+    <div class="card mb-4 shadow-sm">
+ <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+  <h5 class="mb-0">Customer Information</h5>
+  
+  <!-- Buttons ko sath rakhne ke liye ye div zaroori hai -->
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-primary btn-sm border" (click)="addCustomer()">
+      <i class="bi bi-plus-lg"></i> Add Customer
+    </button>
+    
+    <!-- <button type="button" class="btn btn-info btn-sm border text-white" (click)="forceFullInventorySync()" title="Force Refresh Stock">
+      <i class="bi bi-arrow-clockwise"></i> Refresh Stock
+    </button> -->
+    <button 
+  type="button" 
+  class="btn btn-info btn-sm border text-white" 
+  (click)="forceFullInventorySync()" 
+  title="Force Refresh Stock"
+  [disabled]="showLoader"> <!-- Loading ke waqt button disable ho jayega -->
+
+  <!-- Agar loading ho rahi hai to spinner dikhao -->
+  <span *ngIf="showLoader" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+  
+  <!-- Agar loading nahi ho rahi to normal icon dikhao -->
+  <i *ngIf="!showLoader" class="bi bi-arrow-clockwise"></i>
+
+  <span class="ms-1">
+    {{ showLoader ? 'Syncing...' : 'Refresh Stock' }}
+  </span>
+</button>
+  </div>
+</div>
+
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-check-label" for="customerRef">Customer</label>
+            <ng-select
+              placeholder="Search by ID"
+              [items]="customers"
+              (change)="onCustomerSelect($event)"
+              bindLabel="name"
+              formControlName="customerRef"
+              (search)="onCustomerSearch($event)"
+              class="custom-ng-select-sm"
+            ></ng-select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Search By Name</label>
+            <ng-select
+              [items]="options"
+              bindLabel="productName"
+              [multiple]="false"
+              (change)="onProductSelect($event)"
+              [searchable]="true"
+              (search)="onSearch($event)"
+              placeholder="Select Product"
+              class="custom-ng-select custom-ng-select-sm">
+              <ng-template ng-option-tmp let-item="item">
+                <div class="product-option">
+                  <div class="product-name">{{ item.productName }}</div>
+                  <div class="product-details">
+                    <div>Total Quantity: {{ item.totalInventory }}</div>
+                    <div class="locations">
+                      <div *ngFor="let location of item.locations; let i = index">
+                        {{ location.name }}: {{ location.quantity }} units
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </ng-select>
+          </div>
+   <div class="col-md-4">
+      <label class="form-label text-primary fw-bold">Scan Barcode</label>
+      <div class="barcode-input-wrapper">
+        <input
+          type="text"
+          #barcodeInput
+          formControlName="barcode"
+          class="form-control form-control-sm border-primary"
+          placeholder="Scan barcode & press Enter..."
+          (keydown.enter)="handleUnifiedSearch($event)"
+          autofocus
+        />
+      </div>
+    </div>
+  
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3" style="margin-top: -25px;">
+    <div class="col-md-8">
+      <div class="scrollable-product-area">
+        <div formArrayName="saleDetail">
+          <div *ngFor="let product of saleDetail.controls; let i = index" [formGroupName]="i" class="card mb-2 shadow-sm product-item-card">
+            <div class="card-body bg-light text-dark py-2">
+              <div class="row align-items-center g-1">
+                <div class="col-6 col-md-3 col-lg-3">
+                  <h6 class="card-title text-primary mb-0">
+                    <span class="text-green">{{ saleDetail.controls.length - i  + "-" }}</span> {{ product.get('productName')?.value }}
+                  </h6>
+                  <p class="card-text small mb-0">Stock: {{ product.get('allquantity')?.value }}</p>
+                  <div class="d-flex flex-wrap product-locations-info text-muted" style="font-size: 0.5rem !important; line-height: 1;">
+                    <ng-container *ngFor="let batch of getBatchList(product); let last = last">
+                      <span style="font-size: 0.7rem !important;" *ngIf="batch?.totalInventory > 0">{{ batch?.totalInventory }}/{{ batch?.unitPrice }}{{ last ? '' : ', ' }}</span>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <div class="col-6 col-md-2 col-lg-2">
+                  <div class="form-group">
+                    <label [for]="'salePrice-' + i" class="form-label-sm">Price</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      [id]="'salePrice-' + i"
+                      formControlName="salePrice"
+                      (input)="onSalePriceChange($event)"
+                      placeholder="Price"
+                    />
+                    <div class="text-warning previous-sale-rate" *ngIf="product.get('previouseSale').value">
+                      Prev Rate {{ product.get('previouseSale').value }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-6 col-md-2 col-lg-2">
+                  <div class="form-group">
+                    <label [for]="'quantity-' + i" class="form-label-sm">Quantity</label>
+                    <input
+                      type="number"
+                      class="form-control form-control-sm"
+                      [id]="'quantity-' + i"
+                      formControlName="saleQuantity"
+                      [ngClass]="{ 'is-invalid': product.get('saleQuantity').invalid }"
+                      placeholder="Qty"
+                    />
+                    <div *ngIf="product.get('saleQuantity').invalid">
+                      <i
+                        class="bi bi-info-circle text-danger"
+                        [ngbPopover]="errorPopover"
+                        triggers="mouseenter:mouseleave"
+                      ></i>
+                    </div>
+                    <ng-template #errorPopover>
+                      <div>
+                        <div *ngIf="product.get('saleQuantity').hasError('required')">
+                          <span class="text-danger small">Quantity is required.</span>
+                        </div>
+                        <div *ngIf="product.get('saleQuantity').hasError('min')">
+                          <span class="text-danger small">Quantity must be > 0.</span>
+                        </div>
+                        <div *ngIf="product.get('saleQuantity').hasError('quantityExceedsAvailable')">
+                          <span class="text-danger small">Exceeds stock.</span>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </div>
+                </div>
+
+                <div class="col-6 col-md-2 col-lg-2">
+                  <div class="form-group">
+                    <label [for]="'Discount-' + i" class="form-label-sm">Sale Discount</label>
+                    <input
+                      type="number"
+                      class="form-control form-control-sm"
+                      [id]="'Discount-' + i"
+                      placeholder="Discount"
+                      formControlName="saleDiscount"
+                    />
+                  </div>
+                </div>
+
+                <div class="col-6 col-md-2 col-lg-2">
+                  <div class="form-group">
+                    <label [for]="'totalPrice-' + i" class="form-label-sm">Total</label>
+                    <input
+                      type="number"
+                      class="form-control form-control-sm"
+                      [id]="'totalPrice-' + i"
+                      formControlName="totalPrice"
+                      readonly
+                      placeholder="Total"
+                    />
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-1 col-lg-1 text-end mt-2 mt-md-0">
+                  <button type="button" class="btn btn-sm btn-outline-danger px-2" (click)="removeProduct(i)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4" *ngIf="saleDetail.controls.length > 0">
+      <div class="card bg-light shadow-sm sticky-top-summary">
+        <div class="card-body py-3">
+          <h5 class="card-title mb-3">Order Summary</h5>
+          <div class="row g-2 summary-item">
+            <div class="col-6 text-muted">Subtotal:</div>
+            <div class="col-6 text-end fw-bold">{{ productForm.get('subTotal').value }}</div>
+
+            <div class="col-6 text-muted">Total Discount:</div>
+            <div class="col-6 text-end fw-bold">{{ productForm.get('totalDiscount').value }}</div>
+
+            <div class="col-6 text-muted">Total:</div>
+            <div class="col-6 text-end fw-bold">{{ productForm.get('totalAfterDiscount').value }}</div>
+
+            <div class="col-6 text-muted">Outstanding Balance:</div>
+            <div class="col-6 text-end fw-bold">{{ productForm.get('outstandingBalance').value }}</div>
+
+            <div class="col-6 text-muted">Grand Total:</div>
+            <div class="col-6 text-end fw-bold text-primary">{{ productForm.get('grandTotal').value }}</div>
+
+            <div class="col-6 text-muted">Amount Received:</div>
+            <div class="col-6 text-end fw-bold">{{ productForm.get('receivedAmount').value }}</div>
+
+            <div class="col-6 text-muted">Remaining Balance:</div>
+            <div class="col-6 text-end fw-bold text-danger">{{ productForm.get('remainingAmount').value }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4 shadow-sm" *ngIf="saleDetail.controls.length > 0">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Payment Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+              <label class="form-label form-label-sm">Sale Date</label>
+              <div class="input-group input-group-sm">
+                <input
+                  class="form-control"
+                  placeholder="dd-mmm-yy"
+                  formControlName="saleDate"
+                  ngbDatepicker
+                  #d="ngbDatepicker"
+                  readonly
+                />
+                <button class="btn btn-outline-secondary" type="button" (click)="d.toggle()">
+                  <i class="bi bi-calendar3"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label form-label-sm">Payment Method</label>
+              <select class="form-select form-select-sm" formControlName="paymentMethod">
+                <option *ngFor="let payment of paymentAccounts" [ngValue]="payment">
+                  {{ payment.accountTitle }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label form-label-sm">Amount Received</label>
+              <input type="number" class="form-control form-control-sm" formControlName="receivedAmount" />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label form-label-sm">Paisy Likhen</label>
+              <div class="input-group input-group-sm shadow-sm">
+                <input #val (input)="onPaisyLikhenChange(val.value)" type="number"
+                       class="form-control form-control-sm"
+                       placeholder="Paisy Likhen"
+                       style="border-right: none;">
+                <span class="input-group-text fw-bold py-0"
+                      [style.color]="getBaqi(val.value) >= 0 ? 'green' : 'red'"
+                      style="background-color: #f8f9fa; justify-content: center; border-left: 1px solid #dee2e6; font-size: 0.85rem;">
+                  Baqi: {{ getBaqi(val.value) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label form-label-sm">Notes</label>
+              <textarea rows="2" cols="20" class="form-control form-control-sm" formControlName="notes"></textarea>
+            </div>
+
+            <div class="col-md-12 text-end d-flex align-items-end justify-content-end">
+              <ng-container *ngIf="!editMode">
+                <button
+                  class="btn btn-primary btn-sm me-2"
+                  type="button"
+                  [disabled]="!productForm.valid || productForm.get('grandTotal').value != productForm.get('receivedAmount').value"
+                  (click)="onSubmit()"
+                >
+                  Generate Invoice
+                </button>
+                  <button
+    class="btn btn-info btn-sm me-2 text-white" 
+    type="button" 
+    [disabled]="!productForm.valid || productForm.get('grandTotal').value != productForm.get('receivedAmount').value"
+    (click)="generateUrduInvoice()">
+    <i class="bi bi-printer"></i> Urdu Invoice
+  </button>
+              </ng-container>
+              
+              <ng-container *ngIf="editMode">
+
+    <button
+      class="btn btn-info btn-sm me-2 text-white" 
+      type="button" 
+      [disabled]="!productForm.valid || productForm.get('grandTotal').value != productForm.get('receivedAmount').value"
+      (click)="generateUrduInvoice()">
+      <i class="bi bi-printer"></i> Urdu Invoice
+    </button>
+                
+                <button
+                  class="btn btn-primary btn-sm"
+                  type="button"
+                  [disabled]="!productForm.valid || productForm.get('grandTotal').value != productForm.get('receivedAmount').value"
+                  (click)="onSubmit()"
+                >
+                  Update Invoice
+                </button>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+

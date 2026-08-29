@@ -1,0 +1,82 @@
+<div class="container-fluid p-3">
+    <div class="card w-100 shadow-lg border-0">
+      <!-- Card Header with Title and Close Button -->
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold mb-0">Add Patient</h2>
+        <button class="btn btn-close btn-light" (click)="closeModal()"></button>
+      </div>
+  
+      <div class="card-body">
+        <form [formGroup]="patientForm" (ngSubmit)="onSubmit()">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="name">Patient Name</label>
+              <input
+                type="text"
+                id="name"
+                class="form-control"
+                formControlName="name"
+                placeholder="Enter Patient Name"
+              />
+              <small *ngIf="patientForm.get('name')?.invalid && patientForm.get('name')?.touched" class="text-danger">
+                Patient name is required.
+              </small>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="phone">Phone-No</label>
+              <input
+                type="number"
+                id="phone"
+                class="form-control"
+                formControlName="phone"
+                placeholder="03001234567"
+              />
+              <small *ngIf="patientForm.get('phone')?.invalid && patientForm.get('phone')?.touched" class="text-danger">
+                Phone is required.
+              </small>
+            </div>
+          </div>
+  
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="payment">Payment</label>
+              <input
+                type="number"
+                id="payment"
+                class="form-control"
+                formControlName="payment"
+                placeholder="Enter Payment Amount"
+              />
+              <small *ngIf="patientForm.get('payment')?.invalid && patientForm.get('payment')?.touched" class="text-danger">
+                Payment is required.
+              </small>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="description">Description</label>
+              <textarea
+                id="description"
+                class="form-control"
+                formControlName="description"
+                rows="3"
+                placeholder="Enter Description"
+              ></textarea>
+              <small
+                *ngIf="patientForm.get('description')?.invalid && patientForm.get('description')?.touched"
+                class="text-danger"
+              >
+                Description is required.
+              </small>
+            </div>
+          </div>
+  
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-sm" [disabled]="patientForm.invalid">
+              {{ editMode ? 'Update' : 'Submit' }}
+            </button>
+          </div>
+          
+        </form>
+      </div>
+    </div>
+  </div>
+  

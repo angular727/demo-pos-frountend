@@ -1,0 +1,45 @@
+<div class="container-fluid">
+
+                
+        <!-- <div class="col-md-5 mb-1">
+          <input id="property"  type="search" (change)="onInputClear($event)" class="form-control shadow-sm" [(ngModel)]="value"  placeholder="{{placeholder}} ">
+        </div> -->
+        
+        <ng-container *ngIf="multi">
+          <form [formGroup]="myForm" (submit)="onSubmit()" class="margin-adjust">
+            <div class="row">
+          
+          <div *ngFor="let field of arrayObj" [ngClass]="field.className ? field.className : 'col-sm-3 mb-2' ">
+  
+            <input class="col-sm-10 form-control " type="{{ field.type }}" placeholder="{{ field.label }}" [formControlName]="field.name" />
+            
+          </div>
+          <div class="btn-group col  " role="group" >
+          <div class="row">
+            <div class="col">
+            <button  type="submit" class="btn btn-outline-primary "  appButton>  <i class="bi bi-search"></i></button>
+          </div>
+          <div class="col">
+            <button type="Reset" (click)="onInputClear()"  class="btn btn-outline-primary " appButton> reset</button>
+          </div>
+         </div>
+        </div>
+        </div>
+       
+          
+        </form>
+        <!-- dowload from backend -->
+        <!-- <div class="row">
+          <button class="btn btn-primary" type="button" (click)="getSerchResult(true)" [disabled]="!complaintsFound">Download Excel</button>
+        </div> -->
+      </ng-container>
+        <!-- <div  class="col-1 mb-1">
+            <button (click)="getSerchResult()" class="btn btn-outline-primary" type="button">
+              
+          </button> -->
+        <!-- </div> -->
+        
+       
+      </div>
+    
+    

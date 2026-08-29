@@ -1,0 +1,131 @@
+<!-- Component Template -->
+<div class="card border-0 shadow-lg rounded-3">
+  <div class="card-header border-0 bg-gradient position-relative py-2">
+      <div class="d-flex justify-content-end">
+          <button class="btn-close" (click)="closeModal()"></button>
+      </div>
+  </div>
+  
+  <div class="card-body p-4">
+      <!-- Main Content -->
+      <div class="row g-4">
+          <!-- Product Images Gallery -->
+          <!-- <div class="col-md-5">
+              <div class="image-gallery mb-4">
+                  <div class="row g-3">
+                      <div *ngFor="let img of product.images; let i = index" 
+                           class="col-12">
+                          <div class="image-container rounded-3 overflow-hidden">
+                              <img [src]="img" 
+                                   [alt]="product.productName + ' image ' + (i + 1)"
+                                   class="img-fluid w-100 h-100 object-fit-cover">
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div> -->
+
+          <!-- Product Information -->
+         
+              <div class="product-info">
+                  <!-- Product Header -->
+                  <div class="mb-4">
+                      <h3 class="product-title mb-2">{{ product.productName }}</h3>
+                      <p class="product-ref mb-0">ID: {{ product.productId }}</p>
+                      <div class="d-flex gap-2 flex-wrap">
+                          <span class="badge bg-light text-primary">{{ product.category }}</span>
+                          <span class="badge bg-light text-secondary">{{ product.caseType }}</span>
+                          <!-- <span class="badge bg-light text-info">Ref: {{ product.productRef }}</span> -->
+                      </div>
+                  </div>
+
+                  <!-- Price Information Card -->
+                  <div class="price-card mb-4 p-3 bg-light rounded-3">
+                      <h6 class="fw-bold mb-3">Pricing Details</h6>
+                      <div class="price-grid">
+                          <div class="price-item">
+                              <label>Price Per Unit</label>
+                              <p class="fw-medium">{{ product.unitPrice }}</p>
+                          </div>
+                          <div class="price-item">
+                            <label>Total Units</label>
+                            <p class="fw-medium">{{ product.totalInventory }}</p>
+                          </div>
+                          <div class="price-item">
+                              <label>Total Price</label>
+                              <p class="fw-medium">{{ totalPriceFormatter(product)}}</p>
+                          </div>
+                          <div class="price-item">
+                              <label>Sale Price</label>
+                              <p class="fw-medium">{{ product.salePrice  }}</p>
+                          </div>
+                          <div class="price-item">
+                              <label>Wholesale Price</label>
+                              <p class="fw-medium">{{ product.wholeSalePrice }}</p>
+                          </div>
+                         
+
+                          <div class="price-item">
+                            <label>Expiry Date</label>
+                            <p class="fw-medium">{{ product.expiryDate | date: 'mediumDate' }}</p>
+                          </div>
+                          <div class="price-item">
+                            <label>Batch Number</label>
+                            <p class="fw-medium">{{ product.batchNumber }}</p>
+                          </div>
+                          <div class="price-item">
+                            <label>Inventory Added By</label>
+                            <p class="fw-medium">{{ product.directAdd ? 'Direct added' : 'By Purchase' }}</p>
+                          </div>
+                      </div>
+                  </div>
+
+                  <div class="location-info">
+                    <h6 class="fw-bold mb-3">Location Details</h6>
+                    <div class="info-grid">
+                        <ng-container *ngFor="let location of product.locations">
+                            <div class="info-item">
+                                <label>Location and Quantity</label>
+                                <p class="fw-medium">{{ location.name }}</p>
+                                <p class="fw-medium">{{ location.quantity }}</p>
+                            </div>
+                            <!-- <div class="info-item">
+                                <label>Quantity</label>
+                              
+                            </div> -->
+                        </ng-container>
+                    </div>
+                </div>
+                <hr>
+           
+                  <!-- Adjustment Information -->
+                  <div class="location-info mt-3">
+                    <h6 class="fw-bold mb-3">Adjustment Details</h6>
+                    <div class="info-grid">
+                        <ng-container *ngFor="let adjust of product.inventoryAdjust">
+                            <div class="info-item">
+                                <label>Type</label>
+                                <p class="fw-medium">{{ adjust.adjustmentType }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Quantity</label>
+                                <p class="fw-medium">{{ adjust.quantity }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Reason</label>
+                                <p class="fw-medium">{{ adjust.reason }}</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Date of adjustment</label>
+                                <p class="fw-medium">{{ adjust.date | date: 'mediumDate' }}</p>
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+
+
+              </div>
+        
+      </div>
+  </div>
+</div>

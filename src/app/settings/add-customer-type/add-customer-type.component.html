@@ -1,0 +1,32 @@
+
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h4 class="fw-blod text-center">{{message}}</h4>
+    </div>
+  <hr>
+  </div>
+  
+  
+  <div class="container mt-2">
+      <!-- <h5 class="fw-blod">{{message}}</h5> -->
+        <form [formGroup]="cutomerTypeForm" (ngSubmit)="onSubmit()">
+  
+        
+        
+          <div class="mb-3">
+            <div formArrayName="types">
+              <div *ngFor="let types of cutomerTypeForm.get('types')['controls']; let i = index" class="mb-2">
+                <div class="input-group">
+                  <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="types">
+                  <button type="button" class="btn btn-outline-secondary" (click)="removeType(i)">x</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm mt-2" (click)="addType()">+types</button>
+          </div>
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-sm shadow mb-2">Submit</button>
+          </div>
+        </form>
+      </div>

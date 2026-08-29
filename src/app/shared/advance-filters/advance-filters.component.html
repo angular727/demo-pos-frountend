@@ -1,0 +1,28 @@
+<div class="offcanvas-header">
+    <h4>Advanced Filters</h4>
+    <button class="btn-close" (click)="activeOffcanvas.dismiss()"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form #filterForm="ngForm">
+      <div class="mb-3" *ngFor="let col of columns">
+        <label class="form-label">{{col.label}}</label>
+        <input 
+          class="form-control"
+          [(ngModel)]="filters[col.field]"
+          [name]="col.field">
+      </div>
+      
+      <div class="mt-3">
+        <button 
+          class="btn btn-primary me-2" 
+          (click)="applyFilters()">
+          Apply Filters
+        </button>
+        <button 
+          class="btn btn-outline-secondary" 
+          (click)="clearFilters()">
+          Clear All
+        </button>
+      </div>
+    </form>
+  </div>

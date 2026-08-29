@@ -1,0 +1,130 @@
+
+  .sticky-top-customer {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    // background-color: var(--bs-body-bg, #fff);
+    // padding-bottom: 0.5rem; 
+    // box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); 
+  }
+
+  .sticky-top-summary {
+    position: sticky;
+    top: 155px; 
+    z-index: 1000;
+  }
+
+
+  .product-item-card {
+    margin-bottom: 0.5rem 
+  }
+  .product-item-card .card-body {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+  .product-item-card .row.g-1 {
+    --bs-gutter-x: 0.25rem; /* Even smaller gutter */
+    --bs-gutter-y: 0.25rem;
+  }
+  .product-item-card .form-control-sm,
+  .product-item-card .form-label-sm {
+    margin-bottom: 0.1rem; /* Reduced margin below form elements */
+    padding: 0.25rem 0.5rem; /* Adjusted padding for better fit */
+    height: calc(1.8125rem + 2px); /* Standard height for form-control-sm */
+  }
+  .product-item-card .form-group {
+    margin-bottom: 0; /* Remove extra margin from form-group */
+  }
+  .previous-sale-rate { /* Renamed for clarity */
+    font-size: 0.65rem; /* Smaller text for previous rate */
+    margin-top: -0.2rem; /* Pull up text slightly */
+    line-height: 1; /* Ensure text sits correctly */
+  }
+  .product-item-card .card-title {
+    font-size: 0.9rem; /* Slightly smaller title for compactness */
+    margin-bottom: 0.1rem !important; /* Reduce margin for product info */
+  }
+  .product-item-card .card-subtitle,
+  .product-item-card .card-text {
+    font-size: 0.75rem; /* Slightly smaller text for details */
+    margin-bottom: 0.1rem !important; /* Reduce margin for product info */
+  }
+  .product-locations-info {
+    font-size: 0.5rem !important; /* Even smaller for location details */
+    line-height: 1;
+  }
+
+  /* New styles for the scrollable product area */
+  .scrollable-product-area {
+    max-height: calc(100vh - 320px); /* Adjusted value for more space, considering header/footer */
+    overflow-y: auto;
+    padding-right: 15px; /* Add some padding for the scrollbar */
+  }
+
+  /* Adjustments for Order Summary */
+  .summary-item .col-6 {
+    padding-top: 0.1rem; /* Fine-tune vertical spacing */
+    padding-bottom: 0.1rem;
+  }
+  .summary-item .fw-bold {
+    font-size: 0.9rem; /* Slightly smaller bold text for summary values */
+  }
+  .summary-item .text-muted {
+    font-size: 0.85rem; /* Slightly smaller text for labels */
+  }
+
+  /* Payment Details Section adjustments */
+  .card.mt-4 {
+    margin-top: 1.5rem !important; /* Ensure consistent spacing */
+  }
+  .form-label-sm {
+    font-size: 0.85rem; /* Smaller label font size */
+    margin-bottom: 0.25rem; /* Reduced margin below label */
+  }
+  .input-group-sm > .form-control,
+  .input-group-sm > .form-select,
+  .input-group-sm > .btn {
+    padding: 0.25rem 0.5rem; /* Bootstrap's standard for sm inputs/buttons */
+    font-size: 0.875rem;
+    height: calc(1.8125rem + 2px); /* Standard height for form-control-sm */
+  }
+
+  .custom-ng-select-sm .ng-select-container {
+    min-height: calc(1.8125rem + 2px);
+    height: calc(1.8125rem + 2px);
+    font-size: 0.875rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .custom-ng-select-sm .ng-value-container {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .custom-ng-select-sm .ng-placeholder {
+    font-size: 0.875rem;
+    line-height: calc(1.8125rem + 2px - 0.5rem); /* Adjust line-height for placeholder */
+  }
+
+
+  ::ng-deep .custom-ng-select .ng-option {
+  white-space: normal !important;
+  height: auto !important;
+  line-height: normal !important;
+}
+
+::ng-deep .custom-ng-select .ng-option .product-option {
+  white-space: normal !important;
+}
+
+::ng-deep .custom-ng-select .ng-option .product-name {
+  white-space: normal !important;
+}
+
+::ng-deep .custom-ng-select .ng-option {
+  padding: 8px !important;
+}
+
+::ng-deep .custom-ng-select .ng-dropdown-panel {
+  width: auto !important;
+  max-width: 400px; /* adjust as needed */
+}

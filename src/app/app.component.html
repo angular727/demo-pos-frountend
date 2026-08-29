@@ -1,0 +1,18 @@
+
+
+<div class="container-fluid">
+  <!-- <ng-container *ngIf="user"><app-header></app-header> </ng-container> -->
+  <app-sidebar *ngIf="user"></app-sidebar>
+  <ng-container *ngIf="!user"> <app-login></app-login></ng-container>
+ 
+  <!-- <main>
+  <router-outlet></router-outlet>
+  </main> -->
+  <!-- <app-footer></app-footer> -->
+</div>
+
+
+
+
+
+

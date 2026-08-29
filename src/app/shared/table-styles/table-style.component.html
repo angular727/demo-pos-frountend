@@ -1,0 +1,119 @@
+<div class="card shadow-lg px-4 mb-2 rounded">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="text-center text-secondary w-100"> Settings</h3>
+    <button class="btn btn-close" (click)="closeModal()"></button>
+  </div>
+  
+ <div class="card-body">
+
+  <form [formGroup]="tabelForm">
+
+    
+
+    <div class="row mb-1 border rounded bg-light p-3">
+
+      <div class="col-md-6 col-12  d-flex flex-column gap-1">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="col-6">
+            <label for="tableHeaderColor" class="form-label fs-7 mb-0"><strong>Table Header Color</strong></label>
+          </div>
+          <div class="col-6">
+            <input type="color" formControlName="tableHeaderColor" class="form-control" id="tableHeaderColor" (change)="onSubmit()" style="height: 1.5rem; width: 100px;">
+          </div>
+        </div>
+    
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="col-6">
+            <label for="sidebarColor" class="form-label fs-7 mb-0"><strong>Sidebar Color</strong></label>
+          </div>
+          <div class="col-6">
+            <input type="color" formControlName="sidebarColor" class="form-control" id="sidebarColor" (change)="onSubmit()" style="height: 1.5rem; width: 100px;">
+          </div>
+        </div>
+    
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="col-6">
+            <label for="buttonColor" class="form-label fs-7 mb-0"><strong>Button Color</strong></label>
+          </div>
+          <div class="col-6">
+            <input type="color" formControlName="buttonColor" class="form-control" id="buttonColor" (change)="onSubmit()" style="height: 1.5rem; width: 100px;">
+          </div>
+        </div>
+      </div>
+    
+      <!-- Text Options in Same Row -->
+      <div class="col-md-6 col-12  d-flex flex-column gap-1">
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" formControlName="tableResposive" (change)="onSubmit()" value="true" id="tableResposive">
+          <label class="form-check-label" for="tableResposive"><strong>Responsive Table</strong></label>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" formControlName="tableFullText" (change)="onSubmit()" value="true" id="tableFullText">
+          <label class="form-check-label" for="tableFullText"><strong>Show Full Text</strong></label>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" class="form-check-input" formControlName="tableWrap" (change)="onSubmit()" value="true" id="tableWrap">
+          <label class="form-check-label" for="tableWrap"><strong>Wrap Text</strong></label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mb-2  rounded bg-light ">
+      <div class="col-md-3">
+        <label for="perPage" class="form-label" style="margin-bottom: -10px;">Per Page</label>
+        <input type="number" formControlName="perPage" class="form-control" id="perPage" (change)="onSubmit()">
+      </div>
+      <div class="col-md-3">
+        <label for="sortOrder" class="form-label" style="margin-bottom: -10px;">Sort Order</label>
+        <select formControlName="sortOrder" class="form-select" id="sortOrder" (change)="onSubmit()">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </div>
+      </div>
+    
+
+
+  
+  </form>
+  <div class="row mb-1 border rounded bg-light p-3">
+    <h5 class="text-center">Select and Arrange Columns [ {{resolveMenu}} ]</h5>
+  
+    <div 
+      class="d-flex flex-wrap gap-2" 
+      style="max-height: 25rem; overflow-y: auto;" 
+      cdkDropList 
+      (cdkDropListDropped)="drop($event)">
+      <div *ngFor="let column of sortedColumns" 
+           class="d-flex align-items-center p-2 bg-white border rounded flex-grow-1"
+           style="flex: 0 1 calc(100% - 1rem);" 
+           cdkDrag
+           [cdkDragDisabled]="!column.visible">
+        <div class="d-flex align-items-center gap-3 w-100">
+          <span *ngIf="column.visible" 
+                class="drag-handle material-icons cursor-move text-secondary">
+                <i class="bi bi-list"></i>
+          </span>
+          <div class="form-check flex-grow-1">
+            <input type="checkbox" 
+                   class="form-check-input" 
+                   [id]="column.field"
+                   [(ngModel)]="column.visible"
+                   (change)="toggleColumn(column)">
+            <label class="form-check-label" [for]="column.field">
+              {{ column.header }}
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="row">
+    <div class="col-md-12 text-end">
+      <button class="btn btn-danger" (click)="resetColors()">Reset Settings</button>
+    </div>
+  </div>
+  
+  </div>
+</div>

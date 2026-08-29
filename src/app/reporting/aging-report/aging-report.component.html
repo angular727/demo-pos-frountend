@@ -1,0 +1,242 @@
+<!-- Accounts Receivable Component Template -->
+<div class="container-fluid">
+  <!-- Loading Spinner -->
+  <div *ngIf="!data" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">Loading data...</p>
+  </div>
+
+
+
+    <!-- Filter Form -->
+    <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
+      <div class="row">
+        <!-- Customer Name Column -->
+        <div class="mb-1 col-md-4">
+          <input
+            type="text"
+            id="customerId"
+            class="form-control"
+            formControlName="customerId"
+            placeholder="Enter customer name"
+          />
+        </div>
+
+        <!-- Date Column -->
+        <div class="mb-1 col-md-3">
+          <input
+            type="date"
+            id="date"
+            class="form-control"
+            formControlName="date"
+          />
+        </div>
+
+        <!-- Submit Button Centered -->
+        <div class="col-md-2 mb-1">
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Fixed Table with Scrollbars -->
+    <div class="card shadow">
+      <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-users me-2"></i>Aging Report ({{ data.customers.length }} customers)</h5>
+      </div>
+
+      <!-- Table Container with Fixed Height and Scrollbars -->
+      <div class="table-container" style="height: 650px; overflow: auto;">
+        <div class="table-responsive" style="min-width: 100%;">
+          <table class="table table-hover mb-0 table-fixed">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th class="customer-name-col">Customer Name</th>
+                <th class="balance-col text-end">Total Balance</th>
+                <th class="aging-col text-center">Current</th>
+                <th class="aging-col text-center">1-30 Days</th>
+                <th class="aging-col text-center">31-60 Days</th>
+                <th class="aging-col text-center">61-90 Days</th>
+                <th class="aging-col text-center">90+ Days</th>
+                <!-- <th class="action-col text-center">Actions</th> -->
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let customer of data.customers; let i = index">
+                <td class="customer-name-col">
+                  <div class="text-truncate" [title]="customer.customerName">
+                    <strong>{{ customer.customerName }}</strong>
+                  </div>
+                </td>
+                <td class="balance-col text-end">
+                  <span class="fw-bold text-primary" [ngClass]="{'text-danger': customer.totalBalance < 0}">
+                    ₨ {{ customer.totalBalance | number:'1.2-2' }}
+                  </span>
+                </td>
+                <td class="aging-col text-center">
+                  <span class="badge bg-success" *ngIf="customer.current > 0">
+                    ₨ {{ customer.current | number:'1.0-0' }}
+                  </span>
+                  <span class="text-muted" *ngIf="customer.current == 0">₨ 0</span>
+                </td>
+                <td class="aging-col text-center">
+                  <span class="badge bg-warning" *ngIf="customer.days1to30 > 0">
+                    ₨ {{ customer.days1to30 | number:'1.0-0' }}
+                  </span>
+                  <span class="text-muted" *ngIf="customer.days1to30 == 0">₨ 0</span>
+                </td>
+                <td class="aging-col text-center">
+                  <span class="badge bg-orange" *ngIf="customer.days31to60 > 0">
+                    ₨ {{ customer.days31to60 | number:'1.0-0' }}
+                  </span>
+                  <span class="text-muted" *ngIf="customer.days31to60 == 0">₨ 0</span>
+                </td>
+                <td class="aging-col text-center">
+                  <span class="badge bg-danger" *ngIf="customer.days61to90 > 0">
+                    ₨ {{ customer.days61to90 | number:'1.0-0' }}
+                  </span>
+                  <span class="text-muted" *ngIf="customer.days61to90 == 0">₨ 0</span>
+                </td>
+                <td class="aging-col text-center">
+                  <span class="badge bg-dark" *ngIf="customer.over90Days > 0">
+                    ₨ {{ customer.over90Days | number:'1.0-0' }}
+                  </span>
+                  <span class="text-muted" *ngIf="customer.over90Days == 0">₨ 0</span>
+                </td>
+                <!-- <td class="action-col text-center">
+                  <button class="btn btn-outline-primary btn-sm" (click)="viewTransactions(customer); openTransactionModal(transactionModal)">
+                    <i class="fas fa-eye me-1"></i>Details
+                  </button>
+                </td> -->
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Footer -->
+    <!-- <div class="row mt-4">
+      <div class="col-12">
+        <div class="card bg-light">
+          <div class="card-body">
+            <div class="row text-center">
+              <div class="col-md-2">
+                <h6 class="text-muted">Total Outstanding</h6>
+                <h5 class="text-primary">₨ {{ data.summary.totalOutstanding | number:'1.2-2' }}</h5>
+              </div>
+              <div class="col-md-2">
+                <h6 class="text-muted">Current</h6>
+                <h5 class="text-success">₨ {{ data.summary.totalCurrent | number:'1.2-2' }}</h5>
+              </div>
+              <div class="col-md-2">
+                <h6 class="text-muted">1-30 Days</h6>
+                <h5 class="text-warning">₨ {{ data.summary.totalDays1to30 | number:'1.2-2' }}</h5>
+              </div>
+              <div class="col-md-2">
+                <h6 class="text-muted">31-60 Days</h6>
+                <h5 class="text-orange">₨ {{ data.summary.totalDays31to60 | number:'1.2-2' }}</h5>
+              </div>
+              <div class="col-md-2">
+                <h6 class="text-muted">61-90 Days</h6>
+                <h5 class="text-danger">₨ {{ data.summary.totalDays61to90 | number:'1.2-2' }}</h5>
+              </div>
+              <div class="col-md-2">
+                <h6 class="text-muted">90+ Days</h6>
+                <h5 class="text-dark">₨ {{ data.summary.totalOver90Days | number:'1.2-2' }}</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> -->
+  </div>
+<!-- </div> -->
+
+<!-- NgBootstrap Modal -->
+<ng-template #transactionModal let-modal>
+  <div class="modal-header bg-info text-white">
+    <h5 class="modal-title">
+      <i class="fas fa-receipt"></i> Name - {{ selectedCustomer.customerName }}
+    </h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+  <div class="modal-body">
+    <!-- Modal Table with Fixed Height and Scroll -->
+    <div class="table-container" style="height: 400px; overflow: auto;">
+      <div class="table-responsive">
+        <table class="table table-sm table-fixed">
+          <thead class="sticky-top bg-light">
+            <tr>
+              <th class="date-col">Date</th>
+              <th class="type-col">Type</th>
+              <th class="ref-col">Invoice/Ref</th>
+              <th class="desc-col">Description</th>
+              <th class="amount-col text-end">Debit</th>
+              <th class="amount-col text-end">Credit</th>
+              <th class="amount-col text-end">Balance</th>
+              <th class="days-col text-center">Days Old</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let transaction of selectedCustomer.transactions">
+              <td class="date-col">{{ transaction.transactionDate | date: 'shortDate' }}</td>
+              <td class="type-col">
+                <span
+                  class="badge"
+                  [ngClass]="{
+                    'bg-primary': transaction.reason === 'invoice',
+                    'bg-success': transaction.reason === 'customerOpeningBalance',
+                    'bg-warning': transaction.reason === 'editInvoice'
+                  }"
+                >
+                  {{ getTransactionType(transaction.reason) }}
+                </span>
+              </td>
+              <td class="ref-col">
+                <div class="text-truncate" [title]="transaction.reasonReadableNo">
+                  {{ transaction.reasonReadableNo }}
+                </div>
+              </td>
+              <td class="desc-col">
+                <div class="text-truncate" [title]="transaction.description || '-'">
+                  {{ transaction.description || '-' }}
+                </div>
+              </td>
+              <td class="amount-col text-end">
+                <span *ngIf="transaction.debit > 0" class="text-danger">
+                  ₨ {{ transaction.debit | number: '1.2-2' }}
+                </span>
+                <span *ngIf="transaction.debit == 0">-</span>
+              </td>
+              <td class="amount-col text-end">
+                <span *ngIf="transaction.credit > 0" class="text-success">
+                  ₨ {{ transaction.credit | number: '1.2-2' }}
+                </span>
+                <span *ngIf="transaction.credit == 0">-</span>
+              </td>
+              <td class="amount-col text-end fw-bold">₨ {{ transaction.balance | number: '1.2-2' }}</td>
+              <td class="days-col text-center">
+                <span
+                  class="badge"
+                  [ngClass]="{
+                    'bg-success': transaction.daysOld <= 30,
+                    'bg-warning': transaction.daysOld > 30 && transaction.daysOld <= 60,
+                    'bg-danger': transaction.daysOld > 60
+                  }"
+                >
+                  {{ transaction.daysOld }} days
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.close('Close click')">Close</button>
+  </div>
+</ng-template>

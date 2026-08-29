@@ -1,0 +1,154 @@
+/* invoice.component.css */
+.container {
+    font-family: Arial, sans-serif;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  .invoice-container {
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .invoice-preview {
+    background-color: white;
+    padding: 30px;
+    margin: 20px 0;
+    border-radius: 5px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+  }
+  
+  .invoice-header {
+    display: flex;
+    margin-bottom: 30px;
+  }
+  
+  .company-logo {
+    flex: 0 0 70px;
+  }
+  
+  .logo-placeholder {
+    width: 70px;
+    height: 70px;
+    background-color: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+  }
+  
+  .company-info {
+    flex: 1;
+    text-align: center;
+  }
+  
+  .company-info h1 {
+    margin: 0;
+    font-size: 24px;
+    color: #333;
+  }
+  
+  .company-info h3 {
+    margin: 5px 0 0;
+    font-size: 16px;
+    color: #666;
+    font-weight: normal;
+  }
+  
+  .invoice-details {
+    display: flex;
+    margin-bottom: 30px;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 15px 0;
+  }
+  
+  .left-details, .right-details {
+    flex: 1;
+  }
+  
+  .right-details {
+    text-align: right;
+  }
+  
+  .invoice-details p {
+    margin: 5px 0;
+  }
+  
+  .invoice-items {
+    margin-bottom: 30px;
+  }
+  
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+  }
+  
+  th {
+    background-color: #f5f5f5;
+    font-weight: bold;
+  }
+  
+  .invoice-summary {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 30px;
+  }
+  
+  .summary-table {
+    width: 300px;
+  }
+  
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+  }
+  
+  .summary-label {
+    font-weight: bold;
+  }
+  
+  .invoice-footer {
+    margin-top: 50px;
+    text-align: center;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+  }
+  
+  .electronic-signature {
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+  
+  .company-address {
+    color: #666;
+  }
+  
+  .action-buttons {
+    margin-top: 20px;
+    text-align: center;
+  }
+  
+  .generate-pdf {
+    background-color: #4CAF50;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  
+  .generate-pdf:hover {
+    background-color: #45a049;
+  }

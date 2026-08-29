@@ -1,0 +1,56 @@
+<app-generic-table
+
+[apiEndpoint]="apiEndpoint"
+[columns]="columns"
+[extraParams]="extraParams"
+
+[tableId]="tableId"
+>
+</app-generic-table>
+
+
+
+
+<!-- <div class="col" *ngIf="loading">
+    <app-loader></app-loader>
+  </div>
+  
+  <div class="col" *ngIf="!loading && sales.length === 0">
+    <p class="text-center">Data not found</p>
+  </div>
+  <div class="container-fluid" *ngIf="!loading && sales.length > 0">
+  
+  <div class="row">    
+      <h3 class="fw-bold text-center" id="pdf-heading">Return List [{{totalSale}}]</h3>
+
+      <div class="table-container">
+        <div class="table-responsive fixTableHead">
+          <table class="table table-bordered table-hover shadow" id="product-table">
+          <thead class="thead-dark">
+          <tr>
+            <th>Invoice Number</th>
+            <th>customer name</th>
+            <th>Quantity</th>
+            <th>Total Return Amount</th>
+            <th>Date</th>
+   
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let sale of sales">
+            <td>{{ sale.orderNo }}</td>
+            <td *ngIf="sale?.customerRef?.name">{{ sale.customerRef.name }}</td>        
+            <td *ngIf="sale?.wCustomerName">{{ sale.wCustomerName}}</td>  
+            <td >{{sale.saleRef[0]?.returnQuantity}}</td>
+            <td >{{ sale?.totalReturnAmount }}</td>
+            <td>{{sale.createdAt | date}}</td>
+             </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  </div>  -->
+
+
+
+    

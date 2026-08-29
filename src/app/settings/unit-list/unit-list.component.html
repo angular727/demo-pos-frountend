@@ -1,0 +1,38 @@
+
+
+
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="col-md-3 mb-1" *ngIf="dataLength < 0 ||  dataLength === 0  || dataLength ==null">
+                <app-button [buttonText]="'Add Unit'" (buttonClick)="openModal()"></app-button>
+            </div>
+            
+            <div class="card shadow">
+                <div class="card-body">
+                    <h5 class="card-title text-center"><b style="color: blue; font-weight: bolder;">U</b>nit List</h5>
+                    <div class="card-body text-center" *ngIf="loading">
+                        <span >Loading...</span>
+                   </div>
+                    <ol class="list-group"  *ngIf="!loading">
+                        <li *ngFor="let unit of units" class="list-group-item">{{ unit }}</li>
+                    </ol>
+                </div>
+                <div class="card-footer text-muted d-flex justify-content-end"  *ngIf="!loading && dataLength > 0" >
+                    <button class="btn btn-sm btn-outline-primary me-2" (click)="onEdit('edit', unitData)">Edit</button>
+                    <!-- Add any additional buttons or elements here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- <div class="my-5">
+    <div *ngFor="let unit of unitData">
+        <button (click)="onDelete(unit)">Delete</button>
+    </div>
+</div> -->

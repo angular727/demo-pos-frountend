@@ -1,0 +1,252 @@
+<div class="container-fluid bg-light min-vh-100">
+  
+  <!-- Filters Card -->
+  <div class="card border-0 shadow-sm" *ngIf="userRole==='admin'">
+    <div class="card-body">
+      <h4 class="fw-bold text-dark">Daily Sales Report</h4>
+      <form [formGroup]="filterForm" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">From Date</label>
+          <div class="input-group">
+            <input class="form-control" formControlName="startDate" ngbDatepicker #d1="ngbDatepicker">
+            <button class="btn btn-outline-primary" (click)="d1.toggle()" type="button">📅</button>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">To Date</label>
+          <div class="input-group">
+            <input class="form-control" formControlName="endDate" ngbDatepicker #d2="ngbDatepicker">
+            <button class="btn btn-outline-primary" (click)="d2.toggle()" type="button">📅</button>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100 fw-bold" (click)="loadReport()" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+            {{ loading ? 'Fetching...' : 'Fetch Data' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card border-0 shadow-sm position-relative" style="min-height: 200px;">
+    
+    <!-- MAIN LOADER (Spinner) -->
+    <div *ngIf="loading" class="d-flex justify-content-center align-items-center position-absolute w-100 h-100 bg-white bg-opacity-75" style="z-index: 1000; top:0; left:0;">
+      <div class="text-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+        <p class="mt-2 fw-bold text-primary">Loading Data...</p>
+      </div>
+    </div>
+
+    <div class="card-header bg-white">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="flex-grow-1">
+          <input type="text" class="form-control bg-light w-50" placeholder="Search ID or Name..." [(ngModel)]="searchTerm" (input)="applyFilter()">
+        </div>
+        <button class="btn btn-success fw-bold" (click)="exportToExcel()"  [disabled]="filteredData.length === 0 || loading"> 
+          {{filteredData.length }} Excel 📥</button>
+      </div>
+    </div>
+
+   
+    <div class="table-responsive" style="max-height: 700px; overflow-y: auto;">
+      <table class="table table-hover align-middle mb-0 border">
+        <thead class="table-light" style="position: sticky; top: 0; z-index: 10;">
+          <tr>
+            <th class="px-4">Product ID</th>
+            <th style="width: 25%;">Product Name</th>
+            <th class="text-center">Orders</th>
+            <th class="text-center">Qty Sold</th>
+            <th class="text-end">Purchase Cost</th>
+            <th class="text-end">Avg Price</th>
+            <th class="text-end">Revenue</th>
+            <th class="text-end">Gross Profit</th>
+            <th class="text-end text-danger">Discount</th>
+            <th class="text-end px-4">Net Profit</th>
+            <th class="px-2 text-end">Date</th>
+          </tr>
+        </thead>
+        
+        <tbody>
+          <tr *ngFor="let item of filteredData | slice: (page-1) * pageSize : page * pageSize">
+            <td class="px-4 text-muted fw-bold">{{ item.productId }}</td>
+            <td class="fw-medium">{{ item.productName }}</td>
+            <td class="text-center">{{ item.totalOrders }}</td>
+            <td class="text-center fw-bold text-primary">{{ item.totalQuantitySold }}</td>
+            <td class="text-end text-muted">{{ item.totalCost | number:'1.2-2' }}</td>
+            <td class="text-end">{{ item.averagePrice | number:'1.2-2' }}</td>
+            <td class="text-end fw-bold">{{ item.totalRevenue | number:'1.2-2' }}</td>
+            <td class="text-end fw-bold" [ngClass]="item.totalProfit >= 0 ? 'text-success' : 'text-danger'">
+              {{ item.totalProfit | number:'1.2-2' }}
+            </td>
+            <td class="text-end text-danger fw-bold">
+              {{ (item.totalDiscount || 0) | number:'1.2-2' }}
+            </td>
+            <td class="text-end px-4 fw-bold" [ngClass]="item.netProfit >= 0 ? 'text-success' : 'text-danger'">
+              {{ item.netProfit | number:'1.2-2' }}
+            </td>
+            <td class="px-4 text-end text-muted text-nowrap">{{ item.createdAt | date:'dd-MM-yy' }}</td>
+          </tr>
+          <!-- Empty State -->
+          <tr *ngIf="filteredData.length === 0 && !loading">
+            <td colspan="10" class="text-center py-5 text-muted">No records found.</td>
+          </tr>
+        </tbody>
+        
+        <tfoot class="table-warning" *ngIf="filteredData.length > 0" style="position: sticky; bottom: 0; z-index: 10;">
+          <tr class="fw-bold border-top border-dark">
+            <td class="px-4" colspan="2">Grand Totals:</td>
+            <td class="text-center">{{ totalOrdersSum }}</td>
+            <td class="text-center text-primary">{{ totalQtySum }}</td>
+            <td class="text-end">{{ totalCostSum | number:'1.2-2' }}</td>
+            <td class="text-end">---</td>
+            <td class="text-end">{{ totalRevenue | number:'1.2-2' }}</td>
+            <td class="text-end" [ngClass]="totalProfit >= 0 ? 'text-success' : 'text-danger'">
+              {{ totalProfit | number:'1.2-2' }}
+            </td>
+            <td class="text-end text-danger">{{ totalDiscountSum | number:'1.2-2' }}</td>
+            <td class="text-end px-4" [ngClass]="totalNetProfit >= 0 ? 'text-success' : 'text-danger'">
+              {{ totalNetProfit | number:'1.2-2' }}
+            </td>
+            <td class="text-end">---</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+ 
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <div class="container-fluid bg-light min-vh-100">
+  <div class="card border-0 shadow-sm" *ngIf="userRole==='admin'">
+    <div class="card-body">
+      <h4 class="fw-bold text-dark">Daily Sales Report</h4>
+      <form [formGroup]="filterForm" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">From Date</label>
+          <div class="input-group">
+            <input class="form-control" formControlName="startDate" ngbDatepicker #d1="ngbDatepicker">
+            <button class="btn btn-outline-primary" (click)="d1.toggle()" type="button">📅</button>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-muted">To Date</label>
+          <div class="input-group">
+            <input class="form-control" formControlName="endDate" ngbDatepicker #d2="ngbDatepicker">
+            <button class="btn btn-outline-primary" (click)="d2.toggle()" type="button">📅</button>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100 fw-bold" (click)="loadReport()" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+            {{ loading ? 'Fetching...' : 'Fetch Data' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm position-relative" style="min-height: 200px;">
+    
+    <div *ngIf="loading" class="d-flex justify-content-center align-items-center position-absolute w-100 h-100 bg-white bg-opacity-75" style="z-index: 1000; top:0; left:0;">
+      <div class="text-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+        <p class="mt-2 fw-bold text-primary">Loading Data...</p>
+      </div>
+    </div>
+
+    <div class="card-header bg-white">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="flex-grow-1">
+          <input type="text" class="form-control bg-light w-50" placeholder="Search ID or Name..." [(ngModel)]="searchTerm" (input)="applyFilter()">
+        </div>
+        <button class="btn btn-success fw-bold" (click)="exportToExcel()"  [disabled]="filteredData.length === 0 || loading"> 
+          {{filteredData.length }} Excel 📥</button>
+      </div>
+    </div>
+
+    <div class="table-responsive" style="max-height: 700px; overflow-y: auto;">
+      <table class="table table-hover align-middle mb-0 border">
+        <thead class="table-light" style="position: sticky; top: 0; z-index: 10;">
+          <tr>
+            <th class="px-4">Product ID</th>
+            <th style="width: 20%;">Product Name</th>
+            <th class="text-center">Orders</th>
+            <th class="text-center">Qty Sold</th>
+            <th class="text-end">Purchase Cost</th>
+            <th class="text-end">Revenue</th>
+            <th class="text-end text-danger">Discount</th>
+            <th class="text-end fw-bold text-primary">Net Sale</th> 
+            <th class="text-end">Gross Profit</th>
+            <th class="text-end px-4">Net Profit</th>
+            <th class="px-2 text-end">Date</th>
+          </tr>
+        </thead>
+        
+        <tbody>
+          <tr *ngFor="let item of filteredData | slice: (page-1) * pageSize : page * pageSize">
+            <td class="px-4 text-muted fw-bold">{{ item.productId }}</td>
+            <td class="fw-medium">{{ item.productName }}</td>
+            <td class="text-center">{{ item.totalOrders }}</td>
+            <td class="text-center fw-bold text-primary">{{ item.totalQuantitySold }}</td>
+            <td class="text-end text-muted">{{ item.totalCost | number:'1.2-2' }}</td>
+            <td class="text-end">{{ item.totalRevenue | number:'1.2-2' }}</td>
+            <td class="text-end text-danger fw-bold">{{ (item.totalDiscount || 0) | number:'1.2-2' }}</td>
+            <td class="text-end fw-bold text-primary">{{ item.netRevenue | number:'1.2-2' }}</td>
+            <td class="text-end fw-bold" [ngClass]="item.totalProfit >= 0 ? 'text-success' : 'text-danger'">
+              {{ item.totalProfit | number:'1.2-2' }}
+            </td>
+            <td class="text-end px-4 fw-bold" [ngClass]="item.netProfit >= 0 ? 'text-success' : 'text-danger'">
+              {{ item.netProfit | number:'1.2-2' }}
+            </td>
+            <td class="px-4 text-end text-muted text-nowrap">{{ item.createdAt | date:'dd-MM-yy' }}</td>
+          </tr>
+          <tr *ngIf="filteredData.length === 0 && !loading">
+            <td colspan="11" class="text-center py-5 text-muted">No records found.</td>
+          </tr>
+        </tbody>
+        
+        <tfoot class="table-warning" *ngIf="filteredData.length > 0" style="position: sticky; bottom: 0; z-index: 10;">
+          <tr class="fw-bold border-top border-dark">
+            <td class="px-4" colspan="2">Grand Totals:</td>
+            <td class="text-center">{{ totalOrdersSum }}</td>
+            <td class="text-center text-primary">{{ totalQtySum }}</td>
+            <td class="text-end">{{ totalCostSum | number:'1.2-2' }}</td>
+            <td class="text-end">{{ totalRevenueSum | number:'1.2-2' }}</td>
+            <td class="text-end text-danger">{{ totalDiscountSum | number:'1.2-2' }}</td>
+            <td class="text-end text-primary" style="font-size: 1.1em;">{{ totalNetRevenueSum | number:'1.2-2' }}</td>
+            <td class="text-end" [ngClass]="totalProfitSum >= 0 ? 'text-success' : 'text-danger'">
+              {{ totalProfitSum | number:'1.2-2' }}
+            </td>
+            <td class="text-end px-4" [ngClass]="totalNetProfitSum >= 0 ? 'text-success' : 'text-danger'">
+              {{ totalNetProfitSum | number:'1.2-2' }}
+            </td>
+            <td class="text-end">---</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div> -->

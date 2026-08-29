@@ -1,0 +1,241 @@
+<div class="container-fluid my-5">
+  <div class="card shadow border-0">
+    <div class="card-header bg-primary text-white text-center py-4 rounded-top">
+      <h2 class="mb-0 fw-bold">Create New Sale Order</h2>
+      <p class="mb-0 opacity-75">Effortlessly manage your product sales and invoices.</p>
+    </div>
+    <div class="card-body p-5">
+      <form #saleForm="ngForm">
+        <!-- Product Search & Scanner Section -->
+        <div class="row g-3 mb-5 align-items-end">
+          <div class="col-md-5">
+            <label for="searchByName" class="form-label text-muted">Search Product By Name</label>
+            <div class="input-group input-group-lg position-relative">
+              <!-- Added position-relative for dropdown positioning -->
+              <input type="text" class="form-control" id="searchByName" [(ngModel)]="searchByName" name="searchByName"
+                     placeholder="e.g., Laptop Pro, Wireless Mouse"
+                     (input)="onSearchInputChange('name')"
+                     (keydown.enter)="selectFirstSuggestedProduct('name')">
+              <button class="btn btn-outline-secondary" type="button" *ngIf="searchByName" (click)="clearSearch('name')" title="Clear Search">
+                <i class="bi bi-x-lg"></i>
+              </button>
+              <button class="btn btn-primary" type="button" (click)="searchAndAddProductByName()" title="Search and Add">
+                <i class="bi bi-search"></i>
+              </button>
+
+              <!-- Product Suggestions for Name Search -->
+              <ul *ngIf="nameSearchResults.length > 0 && searchByName.length > 0" class="list-group position-absolute w-100 z-1000 mt-1" style="top: 100%;">
+                <li class="list-group-item list-group-item-action cursor-pointer"
+                    *ngFor="let product of nameSearchResults"
+                    (click)="selectSuggestedProduct(product)">
+                  {{ product.name }} (Stock: {{ product.stock }}) - PKR {{ product.unitPrice | number:'1.2-2' }}
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-5">
+            <label for="searchById" class="form-label text-muted">Search Product By ID</label>
+            <div class="input-group input-group-lg position-relative">
+              <!-- Added position-relative for dropdown positioning -->
+              <input type="text" class="form-control" id="searchById" [(ngModel)]="searchById" name="searchById"
+                     placeholder="e.g., SKU1001, P-205"
+                     (input)="onSearchInputChange('id')"
+                     (keydown.enter)="selectFirstSuggestedProduct('id')">
+              <button class="btn btn-outline-secondary" type="button" *ngIf="searchById" (click)="clearSearch('id')" title="Clear Search">
+                <i class="bi bi-x-lg"></i>
+              </button>
+              <button class="btn btn-primary" type="button" (click)="searchAndAddProductById()" title="Search and Add">
+                <i class="bi bi-search"></i>
+              </button>
+
+              <!-- Product Suggestions for ID Search -->
+              <ul *ngIf="idSearchResults.length > 0 && searchById.length > 0" class="list-group position-absolute w-100 z-1000 mt-1" style="top: 100%;">
+                <li class="list-group-item list-group-item-action cursor-pointer"
+                    *ngFor="let product of idSearchResults"
+                    (click)="selectSuggestedProduct(product)">
+                  {{ product.name }} (SKU: {{ product.sku }}, Stock: {{ product.stock }}) - PKR {{ product.unitPrice | number:'1.2-2' }}
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-2 d-grid">
+            <button class="btn btn-info btn-lg text-white" type="button" (click)="simulateScan()">
+              <i class="bi bi-qr-code-scan"></i> Scan Product
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Products Table -->
+        <div class="card border mb-5">
+          <div class="card-header bg-light  d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-primary">Order Products</h5>
+            <!-- <button class="btn btn-primary btn-sm" type="button" (click)="addEmptyProductRow()">
+              <i class="bi bi-plus-lg"></i> Add New Product Row
+            </button> -->
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="bg-light">
+                  <tr>
+                    <th scope="col" class="text-center">#</th>
+                    <th scope="col" style="min-width: 250px;">Product</th>
+                    <th scope="col" class="text-end" style="width: 120px;">Unit Price</th>
+                    <th scope="col" class="text-center" style="width: 90px;">Qty</th>
+                    <th scope="col" class="text-center" style="width: 100px;">Discount</th>
+                    <th scope="col" class="text-end" style="width: 140px;">Total</th>
+                    <th scope="col" style="width: 20%;">Description</th>
+                    <th scope="col" class="text-center" style="width: 60px;"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngIf="saleProductItems.length === 0">
+                    <td colspan="8" class="text-center text-muted py-4">No products in this order. Click 'Add New Product Row' or search/scan to begin.</td>
+                  </tr>
+                  <tr *ngFor="let item of saleProductItems; let i = index">
+                    <td class="text-center">{{ i + 1 }}</td>
+                    <td>
+                      <span *ngIf="item.selectedProductId">{{ item.name }}</span>
+                      <span *ngIf="!item.selectedProductId" class="text-muted">No Product Selected</span>
+                    </td>
+                    <td class="text-end">
+                      <input type="number" class="form-control form-control-sm text-end"
+                             [(ngModel)]="item.price" name="itemPrice_{{item.tempId}}"
+                             min="0" (ngModelChange)="calculateAllTotals()" [disabled]="item.selectedProductId === null">
+                    </td>
+                    <td class="text-center">
+                      <input type="number" class="form-control form-control-sm text-center"
+                             [(ngModel)]="item.quantity" name="itemQuantity_{{item.tempId}}"
+                             min="1" [max]="item.stock > 0 ? item.stock : 9999" (ngModelChange)="calculateAllTotals()" [disabled]="item.selectedProductId === null">
+                    </td>
+                    <td class="text-center">
+                      <div class="input-group input-group-sm">
+                        <input type="number" class="form-control text-center"
+                               [(ngModel)]="item.discountPercentage" name="itemDiscount_{{item.tempId}}"
+                               min="0" max="100" (ngModelChange)="calculateAllTotals()" [disabled]="item.selectedProductId === null">
+                        <span class="input-group-text">%</span>
+                      </div>
+                    </td>
+                    <td class="text-end fw-bold">
+                     {{ getProductTotal(item) | number:'1.2-2' }}
+                    </td>
+                    <td>
+                      <input type="text" class="form-control form-control-sm"
+                             [(ngModel)]="item.description" name="itemDescription_{{item.tempId}}"
+                             placeholder="Add specific notes" [disabled]="item.selectedProductId === null">
+                    </td>
+                    <td class="text-center">
+                      <button class="btn btn-sm btn-outline-danger" type="button" (click)="removeProductRow(i)" title="Remove Product Row">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Details & Order Summary -->
+        <h4 class="mb-4 fw-bold text-primary">Payment Details</h4>
+        <hr class="mb-4">
+
+        <div class="row g-4">
+          <div class="col-md-5">
+            <div class="card p-4 h-100 shadow-sm border">
+              <div class="mb-3">
+                <label for="saleDate" class="form-label">Sale Date</label>
+                <div class="input-group">
+                  <input class="form-control form-control-lg" placeholder="yyyy-mm-dd" name="dp" id="saleDate"
+                         [(ngModel)]="saleDateModel" ngbDatepicker #d="ngbDatepicker">
+                  <button class="btn btn-outline-secondary" (click)="d.toggle()" type="button" title="Select Date">
+                    <i class="bi bi-calendar-date"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="paymentMethod" class="form-label">Payment Method</label>
+                <select id="paymentMethod" class="form-select form-select-lg" [(ngModel)]="paymentMethod" name="paymentMethod">
+                  <option [ngValue]="'Choose...'" disabled>Choose...</option>
+                  <option>Cash</option>
+                  <option>Credit Card</option>
+                  <option>Bank Transfer</option>
+                  <option>Mobile Wallet</option>
+                  <option>Cheque</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label for="deliveryCharges" class="form-label">Delivery Charges (PKR)</label>
+                <input type="number" class="form-control form-control-lg" id="deliveryCharges" [(ngModel)]="deliveryCharges" name="deliveryCharges"
+                       min="0" (ngModelChange)="calculateAllTotals()" placeholder="0">
+              </div>
+
+              <div>
+                <label for="receivedAmount" class="form-label">Amount Received (PKR)</label>
+                <input type="number" class="form-control form-control-lg" id="receivedAmount" [(ngModel)]="receivedAmount" name="receivedAmount"
+                       min="0" (ngModelChange)="calculateAllTotals()" placeholder="0">
+            <div  class="text-end mt-3 fw-bold" [ngStyle]="{ 'color': getOutstandingBalance() < 0 ? 'green' : 'red' }">
+           {{ getOutstandingBalance() | number:'1.2-2' }}
+           </div>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-7">
+            <div class="card p-4 h-100 shadow-sm border bg-light">
+              <h5 class="mb-4 fw-bold text-dark">Order Summary</h5>
+              <ul class="list-group list-group-flush border-bottom mb-3 pb-3">
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0">
+                  <span>Subtotal:</span>
+                  <span class="fw-medium">PKR {{ getSubtotal() | number:'1.2-2' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0">
+                  <span>Total Discount:</span>
+                  <span class="text-danger fw-medium">- PKR {{ getTotalDiscount() | number:'1.2-2' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0">
+                  <span>Delivery Charges:</span>
+                  <span class="fw-medium">PKR {{ deliveryCharges | number:'1.2-2' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0 pt-3 border-top mt-2">
+                  <span class="fw-bold">Grand Total:</span>
+                  <span class="fw-bold text-success">PKR {{ getGrandTotal() | number:'1.2-2' }}</span>
+                </li>
+              </ul>
+
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0">
+                  <span>Amount Received:</span>
+                  <span class="fw-medium">PKR {{ receivedAmount | number:'1.2-2' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0">
+                  <span>Outstanding Balance:</span>
+                  <span [class.text-danger]="getOutstandingBalance() > 0" class="fw-medium">PKR {{ getOutstandingBalance() | number:'1.2-2' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light px-0 pt-3 border-top mt-2">
+                  <span class="fw-bold">Remaining Balance:</span>
+                  <span [class.text-danger]="getRemainingBalance() > 0" [class.text-success]="getRemainingBalance() === 0" class="fw-bold">
+                    PKR {{ getRemainingBalance() | number:'1.2-2' }}
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-end mt-5 pt-4 border-top">
+          <button type="button" class="btn btn-outline-primary btn-lg me-3" (click)="generateInvoice()">
+            <i class="bi bi-file-earmark-text"></i> Generate Invoice
+          </button>
+          <button type="button" class="btn btn-success btn-lg" (click)="generateInvoiceWithImage()">
+            <i class="bi bi-image"></i> Generate Invoice with Image
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

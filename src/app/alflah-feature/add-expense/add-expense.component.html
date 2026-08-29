@@ -1,0 +1,116 @@
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h4 class="card-title text-center fw-bold mb-2">{{ message }}</h4>
+    </div>
+  </div>
+  
+  <div class="container p-3">
+    <form [formGroup]="expenseForm" (ngSubmit)="onSubmit()">
+  
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group mb-3">
+            <label for="name">Expense Name:</label>
+            <input type="text" class="form-control" id="name" formControlName="name">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label for="expenseCategoryRef">Select Category:</label>
+          <select class="form-select shadow-sm" id="expenseCategoryRef" formControlName="expenseCategoryRef" placeholder="expenseCategoryRef" required>
+            <option value="" disabled>Select Category</option>
+            <option *ngFor="let option of category" [ngValue]="option">{{ option.name }}</option>
+          </select>
+        </div>
+        
+      </div>
+  
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group mb-3">
+              <label for="expenseBy">expenseBy:</label>
+              <input type="text" class="form-control" id="expenseBy" formControlName="expenseBy">
+            </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group mb-3">
+            <label for="amount">Amount:</label>
+            <input type="text" class="form-control" id="amount" formControlName="amount">
+          </div>
+        </div>
+      </div>
+      <div class="row">
+      <div class="col-md-6">
+        <div class="form-group mb-3">
+          <label for="paymentMethod">Payment Method:</label>
+          <select class="form-select shadow-sm" id="paymentMethod" formControlName="paymentMethod" placeholder="paymentMethod" required>
+            <option value="" disabled>Select Payment Method</option>
+            <option *ngFor="let option of paymentAccounts" [ngValue]="option._id">{{ option.accountTitle }}</option>
+          </select>
+        </div>
+        </div>
+        <div class="col-md-6">
+          <div class="input-group">
+            <input
+              class="form-control"
+              placeholder="dd-mmm-yy"
+              name="dp"
+              formControlName="date"
+              ngbDatepicker
+              #d="ngbDatepicker"
+              (click)="d.toggle()"
+              readonly
+            />
+            <button class="btn btn-outline-secondary bi bi-calendar3" (click)="d.toggle()" type="button"></button>
+          </div>
+        
+          <!-- <div class="input-group">
+            <input
+              class="form-control"
+              placeholder="dd-mmm-yy"
+              formControlName="date"
+              (click)="toggleDatepicker()"
+              readonly
+            >
+            <div class="input-group-append">
+              <button class="btn btn-outline-secondary calendar" (click)="toggleDatepicker()" type="button">
+                📅
+              </button>
+            </div>
+          </div>
+          <ngb-datepicker
+            #dp
+            [startDate]="startDate"
+            (dateSelect)="onDateSelection($event)"
+            [hidden]="!showDatepicker"
+          ></ngb-datepicker> -->
+  
+          <!-- <div class="form-group mb-3">
+            <label for="date">Date:</label>
+            <input type="date" class="form-control" id="date" formControlName="date">
+          </div> -->
+        </div>
+      </div>
+    
+        <div class="col-md-12">
+          <div class="form-group mb-3">
+            <label for="description">Description:</label>
+            <textarea type="text" class="form-control rows-7"  id="description" formControlName="description"></textarea>
+          </div>
+        </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+        <div class="text-end my-2">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="expenseForm.invalid" >Submit</button>
+        </div>
+        
+      </form>
+    </div>
+    

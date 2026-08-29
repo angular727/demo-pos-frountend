@@ -1,0 +1,79 @@
+<div class="container">
+    <div class="card mb-4 shadow-lg">
+      <div class="card-header">
+        <h2>Rate Entry</h2>
+      </div>
+      <div class="card-body">
+        <form [formGroup]="orderForm" (ngSubmit)="onSubmit()">
+          <div class="row">
+            <div class="mb-3 col-sm-3">
+              <label for="customer" class="form-label">Select Customer</label>
+              <select class="form-select" id="customer" formControlName="customer" required (change)="onCustomerChange($event)">
+                <option *ngFor="let customer of customers" [value]="customer.customerRef">{{ customer.name }}</option>
+              </select>
+              <div *ngIf="orderForm.get('customer')?.invalid && orderForm.get('customer')?.touched" class="text-danger">
+                Please select a customer.
+              </div>
+            </div>
+            
+            <div class="mb-3 col-sm-3">
+              <label for="product" class="form-label">Select Product</label>
+              <select class="form-select" id="product" formControlName="product" required (change)="onProductChange($event)">
+                <option *ngFor="let product of products" [value]="product._id">{{ product.name }}</option>
+              </select>
+              <div *ngIf="orderForm.get('product')?.invalid && orderForm.get('product')?.touched" class="text-danger">
+                Please select a product.
+              </div>
+              <div *ngIf="errorMessage" class="text-danger">
+                {{ errorMessage }}
+              </div>
+              <!-- <p *ngIf="errorMessage" class="text-danger">
+                {{ errorMessage }}
+              </p> -->
+            </div>
+            
+            
+           
+            
+            
+            
+  
+            <div class="mb-3 col-sm-3">
+              <label for="rate" class="form-label">Add Rate</label>
+              <input type="number" class="form-control" id="rate" formControlName="rate">
+              <div *ngIf="orderForm.get('rate')?.invalid && orderForm.get('rate')?.touched" class="text-danger">
+                Please add rate.
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="orderForm.invalid || errorMessage" *ngIf="!rateId">Submit</button>
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="orderForm.invalid || errorMessage" *ngIf="rateId">Update</button>
+  
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  
+  
+  
+  
+  <ng-container *ngIf="loading"> <app-main-loader></app-main-loader> </ng-container>
+    
+  
+  <div class="container">
+    <div class="row">
+      <div *ngFor="let rate of rates; let i = index" class="col-md-4">
+        <div class="mb-4 border p-3 rounded shadow-lg">
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item">{{rate?.customer?.name}}</li>
+              <li class="list-group-item">{{rate?.product?.name}}</li>
+              <li class="list-group-item">{{rate?.rate}}</li>
+            </ul>
+            <div class="text-end mt-1"><button class="btn btn-primary btn-sm" (click)="onEdit(rate)" >Edit</button></div>
+            <!-- <div class="text-end mt-1"><button class="btn btn-primary btn-sm" (click)="del(rate)" >Del</button></div> -->
+  
+        </div>
+        </div>
+      </div>
+    </div>

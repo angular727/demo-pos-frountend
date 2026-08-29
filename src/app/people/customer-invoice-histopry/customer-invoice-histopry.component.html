@@ -1,0 +1,48 @@
+<div class="container mt-4">
+    <h2>Customer Invoice Report</h2>
+    <div class="mb-3">
+      <div class="col-md-3">
+        <mat-form-field class="w-100">
+          <mat-label>Start Date</mat-label>
+          <input matInput 
+                 [matDatepicker]="startPicker" 
+                 (ngModelChange)="onDateDateChange($event)"
+ 
+                 [(ngModel)]="startDate">
+          <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>  <!-- Unique reference -->
+        </mat-form-field>
+        </div>
+        <div class="col-md-3">
+          <mat-form-field class="w-100">
+            <mat-label>End Date</mat-label>
+            <input matInput 
+                   [matDatepicker]="endPicker" 
+                   (ngModelChange)="onDateDateChange($event)"
+ 
+                   [(ngModel)]="endDate">
+            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>  <!-- Unique reference -->
+          </mat-form-field>
+        </div>
+      </div>
+        <div >
+            <ng-select
+              placeholder="Search by name"
+              [items]="customers"
+              (change)="onCustomerSelect($event)"
+              
+              bindLabel="name"
+              (search)="onCustomerSearch($event)"
+          ></ng-select>
+  
+          </div>
+    </div>
+  
+
+    <div class="mt-4" *ngIf="this.reportData">
+      <button class="btn btn-success me-2" (click)="generatePdf()">Generate PDF</button>
+      <button class="btn btn-info" (click)="previewPdf()">Preview PDF</button>
+    </div>
+
+    <!-- ................................................................................ -->

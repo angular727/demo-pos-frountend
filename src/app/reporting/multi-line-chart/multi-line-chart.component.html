@@ -1,0 +1,14 @@
+
+    <div class="card shadow bg-white chart-margin-top" style="height: 400px;">
+      <div class="card-header text-center">
+        Top 5 Products Sales Trend
+      </div>
+      <div class="canvas-container" style="position: relative; height: 100%;">
+        <canvas baseChart 
+                [data]="breakDownChart"
+                [options]="chartOptions"
+                [type]="'line'">
+        </canvas>
+      </div>
+    </div>
+ 

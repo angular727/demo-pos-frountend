@@ -1,0 +1,74 @@
+<div class="wrapper">
+  <nav id="header"  >
+    <!-- Left Section: Logo and Navigation -->
+    <div class="header-left">
+      <div class="logo-container bg-transparent">
+        <img src="../../../assets/logos/logo.png" alt="Company Logo" class="company-logo">
+        <!-- <span class="logo-text">POS</span> -->
+      </div>
+      
+      <!-- Mobile Menu Toggle -->
+      <button class="mobile-menu-toggle" (click)="toggleMobileMenu()">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+
+    <!-- Navigation Menu -->
+    <ul class="header-nav" [class.show]="mobileMenuOpen">
+      <li class="nav-item" 
+          *ngFor="let item of menuItems; let i = index">
+        
+        <!-- Regular Link (No Dropdown) -->
+        <ng-container *ngIf="!item.children || item.children.length === 0">
+          <a class="nav-link" 
+             [routerLink]="item.link" 
+             routerLinkActive="active"
+             (click)="closeMobileMenu()"
+             sidebarColor 
+             [sidebarHeader]="'navItem'">
+            <span>{{item.text}}</span>
+          </a>
+        </ng-container>
+        
+        <!-- Dropdown Menu -->
+        <ng-container *ngIf="item.children && item.children.length > 0">
+          <div class="dropdown" [class.show]="isDropdownOpen(i)">
+            <a class="nav-link dropdown-toggle" 
+               (click)="toggleDropdown(i, $event)" 
+               sidebarColor 
+               [sidebarHeader]="'navItem'">
+              <span>{{item.text}}</span>
+            </a>
+            <div class="dropdown-menu" [class.show]="isDropdownOpen(i)">
+              <a *ngFor="let child of item.children" 
+                 class="dropdown-item" 
+                 [routerLink]="child.link" 
+                 routerLinkActive="active"
+                 (click)="closeDropdownOnNavigate()"
+                 sidebarColor 
+                 [sidebarHeader]="'navItem'">
+                <span>{{child.text}}</span>
+              </a>
+            </div>
+          </div>
+        </ng-container>
+      </li>
+    </ul>
+
+    <!-- Right Section: User -->
+    <div class="header-right">
+      <app-user-header 
+        [user]="currentUser" 
+        [isCollapsed]="false" 
+        [isHovered]="false"
+        (logout)="onLogout()">
+      </app-user-header>
+    </div>
+  </nav>
+
+  <div id="content">
+    <div class="container-fluid">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

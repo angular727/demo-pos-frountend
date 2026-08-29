@@ -1,0 +1,13 @@
+.form-check-label {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.05);
+    }
+  }
+  
+  .form-check-input:checked + .form-check-label {
+    background-color: rgba(0, 123, 255, 0.1);
+    border-color: #007bff !important;
+  }

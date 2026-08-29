@@ -1,0 +1,104 @@
+<div class="container-fluid py-3 bg-light min-vh-100">
+  
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-3">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control border-start-0 shadow-none ps-0" 
+                   [(ngModel)]="searchText" (input)="applySmartFilter()"
+                   placeholder="Product, Order, ID or Batch...">
+          </div>
+        </div>
+        <div class="col-md-2">
+          <input type="date" class="form-control form-control-sm shadow-none" [(ngModel)]="startDate" (change)="fetchData()">
+        </div>
+        <div class="col-md-2">
+          <input type="date" class="form-control form-control-sm shadow-none" [(ngModel)]="endDate" (change)="fetchData()">
+        </div>
+        <div class="col-md-5 text-end">
+          <div class="d-inline-flex gap-2 align-items-center">
+            <button class="btn btn-sm btn-success px-3 shadow-sm d-flex align-items-center gap-1" 
+                    (click)="downloadExcel()" [disabled]="isLoading || filteredRecords.length === 0">
+              <i class="bi bi-file-earmark-excel"></i> Excel
+            </button>
+            <button class="btn btn-sm btn-outline-dark" (click)="fetchData()" [disabled]="isLoading">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm position-relative overflow-hidden">
+    
+    <div *ngIf="isLoading" class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-white bg-opacity-75" style="z-index: 10;">
+      <div class="spinner-border text-primary border-3" role="status"></div>
+      <div class="mt-2 fw-bold text-dark small text-uppercase">Processing Data...</div>
+    </div>
+
+    <div class="table-responsive" style="max-height: 72vh; min-height: 74vh; overflow-y: auto;" (scroll)="onScroll($event)">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark sticky-top">
+          <tr class="small text-uppercase">
+            <th class="ps-3">Date</th>
+            <th>Order No</th>
+            <th>Product Description</th>
+            <th class="text-center">Barcode</th>
+            <th class="text-end">Batch No</th>
+            <th class="text-end">Price</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end pe-3">Total</th>
+          </tr>
+        </thead>
+        
+        <tbody class="bg-white">
+          <tr *ngIf="!isLoading && displayedRecords.length === 0">
+            <td colspan="7" class="text-center py-5">
+              <i class="bi bi-cloud-slash display-4 text-light"></i>
+              <p class="text-muted small">No records found for the selected criteria.</p>
+            </td>
+          </tr>
+
+          <tr *ngFor="let item of displayedRecords; trackBy: trackByFn">
+            <td class="ps-3">
+              <div class="fw-bold small">{{ item.saleDate | date:'dd-MM-yy' }}</div>
+            </td>
+            <td><span class="badge bg-light text-dark border font-monospace">{{ item.orderNo }}</span></td>
+            <td>
+              <div class="fw-bold text-dark small">{{ item.productName }}</div>
+              <div class="text-primary fw-bold" style="font-size: 10px;">ID: {{ item.productId }}</div>
+            </td>
+            <td class="text-center font-monospace small text-danger fw-bold">{{ item.productRef?.barcode || '---' }}</td>
+            <td class="text-end small">{{ item.batchNumber || '---' }}</td>
+            <td class="text-end small">{{ item.salePrice | number:'1.2-2' }}</td>
+            <td class="text-center">
+              <span class="badge bg-secondary px-2 rounded-pill">{{ item.saleQuantity }}</span>
+            </td>
+            <td class="text-end fw-bold pe-3">{{ item.totalPrice | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+
+        <tfoot class="sticky-bottom bg-dark text-white shadow-lg" *ngIf="displayedRecords.length > 0">
+          <tr class="align-middle">
+            <td colspan="6" class="ps-3 py-2">
+               <span class="small opacity-50 text-uppercase">Displaying:</span> 
+               <span class="fw-bold ms-1 text-info">{{displayedRecords.length}} / {{filteredRecords.length}}</span>
+            </td>
+            <td class="text-center border-start border-secondary">
+              <div class="small opacity-50 fw-bold" style="font-size: 8px;">TOTAL QTY</div>
+              <div class="fw-bold">{{ totalQty }}</div>
+            </td>
+            <td class="text-end pe-3 border-start border-secondary">
+              <div class="small opacity-50 fw-bold" style="font-size: 8px;">GRAND TOTAL</div>
+              <div class="fw-bold text-success fs-6">{{ totalGrandAmount | number:'1.2-2' }}</div>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+</div>

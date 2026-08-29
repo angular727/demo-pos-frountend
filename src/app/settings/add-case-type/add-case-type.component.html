@@ -1,0 +1,54 @@
+
+
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h4 class="fw-blod text-center">{{message}}</h4>
+    </div>
+    <hr>
+  </div>
+  
+  
+  
+  
+  <div class="container mt-2">
+      <!-- <h5 class="fw-blod">{{message}}</h5> -->
+        <form [formGroup]="caseForm" (ngSubmit)="onSubmit()">
+  
+        
+        
+          <div class="mb-3">
+            <div formArrayName="cases">
+              <div *ngFor="let cases of caseForm.get('cases')['controls']; let i = index" class="mb-2">
+                <div class="input-group">
+                  <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="cases">
+                  <button type="button" class="btn btn-outline-secondary" (click)="removesubcategories(i)">x</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm mt-2" (click)="addUnit()">+cases</button>
+          </div>
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-sm shadow mb-2">Submit</button>
+          </div>
+        </form>
+      </div>
+      <!-- .................................................................................. -->
+  
+  
+      <!-- <div class="container">
+        <form  [formGroup]="caseForm" (ngSubmit)="submit()">
+          <div class="mb-3">
+            <div formArrayName="case">
+            <div *ngFor="let case of caseForm.get('case')['controls']; let i = index" class="mb-2">
+              <div class="input-group">
+                <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="case">
+                <button type="button" class="btn btn-outline-secondary" (click)="removesCase(i)">x</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm mt-2" (click)="addCase()">+Case</button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm shadow mb-2">Submit</button>
+        </form>
+      </div> -->

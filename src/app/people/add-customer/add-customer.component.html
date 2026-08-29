@@ -1,0 +1,142 @@
+<!-- add-customer.component.html -->
+
+
+
+
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h2 class="fw-blod text-center">Add Customer</h2>
+    </div>
+    
+  </div>
+  <hr>
+  <div class="container mt-2">
+    
+      <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
+  
+        <div class="row">
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="name">Account Name:</label>
+          <div class="position-relative">
+            <input
+              id="customerName"
+              formControlName="name"
+              type="text"
+              class="form-control"  
+              [ngbTypeahead]="searchcustomer"
+              [inputFormatter]="formatcustomerName"
+              [resultFormatter]="formatcustomerName"  
+              [editable]="true"
+              placeholder="Search Name"
+              (selectItem)="oncustomerSelect($event)"
+              
+              #instance="ngbTypeahead"
+            />
+            <div *ngIf="searching" class="spinner-border spinner-border-sm position-absolute" 
+                 style="right: 10px; top: 10px;" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+          <!-- <input type="text" class="form-control shadow-sm" id="name" formControlName="name" placeholder="Enter Name"> -->
+        </div>
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="businessName">Business Name:</label>
+          <input type="businessName" class="form-control shadow-sm" id="businessName" formControlName="businessName" placeholder="businessName">
+        </div>
+        </div>
+  
+  
+        <div class="row">
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="phone">Phone:</label>
+          <input type="text" class="form-control shadow-sm" id="phone" formControlName="phone" placeholder="phone">
+        </div>
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="phone">Email:</label>
+          <input type="email" class="form-control shadow-sm" id="email" formControlName="email" placeholder="@email">
+        </div>
+        </div>
+  
+  
+        
+        <div class="row">
+          <div class="Customer Type: mb-3 col-md-6">
+          <label for="address">Address1:</label>
+          <input type="text" class="form-control shadow-sm" id="address" formControlName="address" placeholder="Address">
+        </div>
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="address1">Address 2:</label>
+          <input type="text" class="form-control shadow-sm" id="address1" formControlName="address1" placeholder="Address1">
+        </div>
+        </div>
+  
+  
+     
+        <div class="row">
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="city">City:</label>
+          <input type="text" class="form-control shadow-sm" id="city" formControlName="city" placeholder="city">
+        </div>
+  
+  
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="type">Customer Type:</label>
+          <select class="form-select shadow-sm" id="type" formControlName="type" placeholder="type" required>
+            <option value="" active hidden>Customer Type</option>
+            <option *ngFor="let option of types" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+        </div>
+  
+        <div class="row">
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="address">Whatsapp:</label>
+          <input type="text" class="form-control shadow-sm" id="whatsapp" formControlName="whatsapp" placeholder="whatsapp">
+        </div>
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="pageLink">Page Link:</label>
+          <input type="text" class="form-control shadow-sm" id="pageLink" formControlName="pageLink" placeholder="pageLink">
+        </div>
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="refferedBy">RefferedBy:</label>
+          <input type="text" class="form-control shadow-sm" id="refferedBy" formControlName="refferedBy" placeholder="refferedBy">
+        </div>
+        <!-- <div class="Customer Type: mb-3 col-md-6">
+          <label for="address">Opening Balance:</label>
+          <input type="text" class="form-control shadow-sm readonly" id="openingBalance" formControlName="openingBalance" placeholder="openingBalance" readonly *ngIf="editMode">
+          <input type="text" class="form-control shadow-sm" id="openingBalance" formControlName="openingBalance" placeholder="openingBalance" *ngIf="!editMode">
+        </div> -->
+        <div class="Customer Type: mb-3 col-md-6">
+          <label for="address">ownerName:</label>
+          <input type="text" class="form-control shadow-sm" id="ownerName" formControlName="ownerName" placeholder="ownerName">
+        </div>
+        <!-- <div  class="mb-3 col-md-6">
+          <label for="address">Payment Method:</label>
+          <select id="paymentMethod" class="form-control shadow-sm" formControlName="paymentMethod" >
+             <option *ngFor="let payment of paymentAccounts" [ngValue]="payment">{{payment.accountTitle}}</option>
+          
+          </select>
+            <div *ngIf="customerForm.get('paymentMethod').invalid && customerForm.get('paymentMethod').touched" class="text-danger">
+              Payment Method Name is required
+            </div>
+        </div> -->
+        </div>
+  
+        <div class="mb-3">
+          <div formArrayName="morePhone">
+            <div *ngFor="let units of customerForm.get('morePhone')['controls']; let i = index" class="mb-3">
+              <div class="input-group">
+                <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="morePhone">
+                <button type="button" class="btn btn-outline-secondary" (click)="removesubcategories(i)">x</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm " (click)="addPhone()">Add More Phone Number</button>
+        </div>
+        <div class="text-end">
+         <button type="submit" class="btn btn-primary btn-sm my-2" [disabled]="customerForm.invalid || isSubmitting">Add Customer</button>
+        </div>
+      </form>
+    </div>
+    

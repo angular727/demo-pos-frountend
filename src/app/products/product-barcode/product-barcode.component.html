@@ -1,0 +1,31 @@
+<!-- product-barcode.component.html -->
+<div class="card">
+    <div class="card-header">
+      <h5 class="mb-0">Product Barcode</h5>
+    </div>
+    <div class="card-body text-center">
+      <div *ngIf="loading" class="d-flex justify-content-center my-3">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+      
+      <div *ngIf="error" class="alert alert-danger" role="alert">
+        {{ error }}
+      </div>
+      
+      <div *ngIf="barcodeUrl && !loading" class="barcode-container my-3">
+        <img [src]="barcodeUrl" alt="Product Barcode" class="img-fluid">
+      </div>
+      
+      <div *ngIf="product" class="product-details mt-3">
+        <p class="fw-bold mb-1">Product ID: {{ product.productId }}</p>
+        <p class="mb-1">{{ product.name }}</p>
+        <p class="text-muted">Barcode: {{ product.barcode }}</p>
+      </div>
+      
+      <button *ngIf="barcodeUrl" class="btn btn-primary mt-3" (click)="printBarcode()">
+        <i class="bi bi-printer"></i> Print Barcode
+      </button>
+    </div>
+  </div>

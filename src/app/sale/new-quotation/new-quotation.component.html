@@ -1,0 +1,214 @@
+<div class="container mt-4 quotation-container">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h2 class="mb-0">Create Quotation</h2>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="quotationForm" (ngSubmit)="onSubmit()">
+        <!-- Quotation ID -->
+        <div class="mb-3">
+          <label for="quotationId" class="form-label">Quotation ID <span class="text-danger">*</span></label>
+          <input
+            id="quotationId"
+            formControlName="quotationId"
+            class="form-control"
+            placeholder="e.g., Q-001"
+            required
+            [ngClass]="{'is-invalid': quotationForm.get('quotationId')?.touched && quotationForm.get('quotationId')?.invalid}"
+          />
+          <div class="invalid-feedback">Quotation ID is required.</div>
+        </div>
+
+        <!-- Customer Details -->
+        <fieldset formGroupName="customer" class="mb-4">
+          <legend class="h5 mb-3">Customer Details</legend>
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="customerName" class="form-label">Name <span class="text-danger">*</span></label>
+              <input
+                id="customerName"
+                formControlName="name"
+                class="form-control"
+                placeholder="John Doe"
+                required
+                [ngClass]="{'is-invalid': quotationForm.get('customer.name')?.touched && quotationForm.get('customer.name')?.invalid}"
+              />
+              <div class="invalid-feedback">Customer name is required.</div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="customerEmail" class="form-label">Email</label>
+              <input
+                id="customerEmail"
+                formControlName="email"
+                type="email"
+                class="form-control"
+                placeholder="john@example.com"
+                [ngClass]="{'is-invalid': quotationForm.get('customer.email')?.touched && quotationForm.get('customer.email')?.invalid}"
+              />
+              <div class="invalid-feedback">Please enter a valid email.</div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="customerPhone" class="form-label">Phone</label>
+              <input
+                id="customerPhone"
+                formControlName="phone"
+                class="form-control"
+                placeholder="+1234567890"
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Items -->
+        <div formArrayName="items" class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Items</h5>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="addItem()">
+              <i class="bi bi-plus-circle me-1"></i> Add Item
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Unit Price</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Locations</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of items.controls; let i = index" [formGroupName]="i">
+                  <td>
+                    <ng-select
+                      [items]="options"
+                      bindLabel="productName"
+                      bindValue="productId"
+                      [multiple]="false"
+                      (change)="onProductSelect($event, i)"
+                      [searchable]="true"
+                      (search)="onSearch($event)"
+                      placeholder="Search by Name or ID"
+                      class="custom-ng-select"
+                      [ngClass]="{'is-invalid': item.get('productId')?.touched && item.get('productId')?.invalid}"
+                    >
+                      <ng-template ng-option-tmp let-item="item">
+                        <div class="product-option">
+                          <div class="product-name">{{ item.productName }} ({{ item.productId }})</div>
+                          <div class="product-details">
+                            <div>Total Quantity: {{ item.totalInventory }}</div>
+                            <div class="locations">
+                              <div *ngFor="let location of item.locations">
+                                {{ location.name }}: {{ location.quantity }} units
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </ng-template>
+                    </ng-select>
+                    <div class="invalid-feedback">Product is required.</div>
+                  </td>
+                  <td>
+                    <input
+                      formControlName="quantity"
+                      type="number"
+                      class="form-control"
+                      min="1"
+                      required
+                      [ngClass]="{'is-invalid': item.get('quantity')?.touched && item.get('quantity')?.invalid}"
+                    />
+                    <div class="invalid-feedback">Quantity must be at least 1.</div>
+                  </td>
+                  <td>
+                    <input
+                      formControlName="unitPrice"
+                      type="number"
+                      class="form-control"
+                      min="0"
+                      step="0.01"
+                      required
+                      [ngClass]="{'is-invalid': item.get('unitPrice')?.touched && item.get('unitPrice')?.invalid}"
+                    />
+                    <div class="invalid-feedback">Unit price is required.</div>
+                  </td>
+                  <td>
+                    <input
+                      formControlName="total"
+                      class="form-control"
+                      readonly
+                      [value]="item.get('total')?.value | currency"
+                    />
+                  </td>
+                  <td>
+                    <div *ngIf="locationData[i]?.length; else noLocations">
+                      <div *ngFor="let location of locationData[i]">
+                        {{ location.name }}: {{ location.quantity }} units
+                      </div>
+                    </div>
+                    <ng-template #noLocations>
+                      <span class="text-muted">No locations available</span>
+                    </ng-template>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm"
+                      (click)="removeItem(i)"
+                      [disabled]="items.length === 1"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Total Amount -->
+        <div class="mb-3 text-end">
+          <h5>Total Amount: <span class="text-primary">{{ calculateTotalAmount() | currency }}</span></h5>
+        </div>
+
+        <!-- Validity Date -->
+        <div class="mb-3">
+          <label for="validityDate" class="form-label">Validity Date <span class="text-danger">*</span></label>
+          <input
+            id="validityDate"
+            formControlName="validityDate"
+            type="date"
+            class="form-control"
+            required
+            [ngClass]="{'is-invalid': quotationForm.get('validityDate')?.touched && quotationForm.get('validityDate')?.invalid}"
+          />
+          <div class="invalid-feedback">Validity date is required.</div>
+        </div>
+
+        <!-- Notes -->
+        <div class="mb-3">
+          <label for="notes" class="form-label">Notes</label>
+          <textarea
+            id="notes"
+            formControlName="notes"
+            class="form-control"
+            rows="4"
+            placeholder="Additional terms or comments..."
+          ></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-end">
+          <button
+            type="submit"
+            class="btn btn-primary btn-lg"
+            [disabled]="quotationForm.invalid"
+          >
+            <i class="bi bi-save me-1"></i> Submit Quotation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

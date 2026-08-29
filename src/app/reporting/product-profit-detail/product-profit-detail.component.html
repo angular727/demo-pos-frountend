@@ -1,0 +1,56 @@
+
+<ng-container *ngIf="loading"> <app-main-loader></app-main-loader> </ng-container>
+<div class="col" *ngIf="!loading && sales.length === 0">
+  <p class="text-center">Data not found</p>
+</div>
+<div>
+  <button class="btn btn-sm btn-outline-secondary" (click)="back()" >
+    <i class="bi bi-arrow-left-short fw-blod"></i> Back
+  </button>
+</div>
+<div class="container-fluid" *ngIf="!loading">
+  <div class="row">
+    <h3 class="fw-bold text-center" id="pdf-heading">Product detail for[{{ productDetails?.name }}]</h3>
+<!--     
+    <div class="row">
+      
+      <app-search [arrayObj]="fields" [collectionType]="apiEPoint"  (searchQuery)="searchQuery($event)"></app-search>
+    </div> -->
+    <div class="table-container" *ngIf="!loading && sales.length > 0">
+      <div class="table-responsive fixTableHead" (scroll)="onScroll()">
+        <table class="table table-bordered table-hover shadow" id="product-table">
+          <thead class="thead-dark">
+            <tr>
+              <th>Purchase Rate </th>
+              <th>Sale Price</th>
+              <th>Sale Quantity</th>
+              <th>Total Price</th>
+              <th>Total Profit</th>
+              <th>Date</th>
+          
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let sale of sales" >
+              <td>{{sale?.saleDetail[0]?.batchDetails?.unitPrice  }}</td>
+              <td>{{ sale?.saleDetail[0]?.salePrice }}</td>
+              <td>{{ sale.saleDetail[0]?.saleQuantity || '---' }}</td>
+              <td>{{ sale.saleDetail[0]?.totalPrice }}</td>
+
+              <td>{{  totalProfit(sale)}}</td>
+              <td>{{ sale.createdAt | date }}</td>
+          
+              
+            </tr>
+         
+          </tbody>
+         
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+  

@@ -1,0 +1,110 @@
+<div class="container-fluid py-2">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-bottom py-2">
+      <div class="row g-2 align-items-center">
+        <!-- Search Input -->
+        <div [class]="isAdmin ? 'col-md-3' : 'col-md-5'">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-primary text-white border-end-0">
+              <i class="bi bi-search"></i>
+            </span>
+            <!-- (input) par searchSubject call ho raha hai debounce ke liye -->
+            <input 
+              type="text" 
+              class="form-control border-primary" 
+              placeholder="Search Invoice..." 
+              [(ngModel)]="searchTerm" 
+              (input)="searchSubject.next(searchTerm)">
+          </div>
+        </div>
+        
+        <!-- Admin Filters -->
+        <div class="col-md-2" *ngIf="isAdmin">
+          <select class="form-select form-select-sm border-primary" [(ngModel)]="selectedUserId" (change)="loadData()">
+            <option value="">All Users</option>
+            <option *ngFor="let user of users" [value]="user._id">{{ user.name || user.username }}</option>
+          </select>
+        </div>
+
+        <div class="col-md-2" *ngIf="isAdmin">
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="startDate" (change)="loadData()">
+        </div>
+        <div class="col-md-2" *ngIf="isAdmin">
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="endDate" (change)="loadData()">
+        </div>
+
+        <div class="col text-end">
+          <button class="btn btn-success btn-sm px-3 fw-bold shadow-sm" (click)="downloadExcel()">
+            <i class="bi bi-file-earmark-excel"></i> Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Container with Infinite Scroll -->
+    <div style="height: calc(100vh - 210px); overflow-y: auto;" (scroll)="onScroll($event)">
+      <table class="table table-hover align-middle mb-0 border">
+        <thead class="table-dark sticky-top">
+          <tr class="small text-nowrap">
+            <th class="ps-3">Invoice No</th>
+            <th>Date</th>
+            <th>Supplier</th>
+            <th class="text-center">Products</th>
+            <th>Grand Total</th>
+            <th>Paid Amount</th>
+            <th class="text-center">Status</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          <!-- Loading Spinner -->
+          <tr *ngIf="isLoading">
+            <td colspan="7" class="text-center py-5">
+              <div class="spinner-border text-primary" role="status"></div>
+              <div class="mt-2 fw-bold text-primary">Loading Data...</div>
+            </td>
+          </tr>
+
+          <!-- Data Rows -->
+          <ng-container *ngIf="!isLoading">
+            <tr *ngFor="let p of displayedPurchases">
+              <td class="ps-3 fw-bold text-primary">{{ p.invoiceNo }}</td>
+              <td class="text-nowrap">{{ (p.purchaseDate || p.createdAt) | date:'dd-MM-yyyy' }}</td>
+              <td class="text-truncate" style="max-width: 180px;">{{ p.displaySupplier }}</td>
+              <td class="text-center">{{ p.displayTotalProducts }}</td>
+              <td class="fw-bold">{{ p.subTotal | number:'1.0-2' }}</td>
+              <td class="text-success fw-bold">{{ p.paidAmount | number:'1.0-2' }}</td>
+              <td class="text-center">
+                <span class="badge rounded-pill" [ngClass]="p.uiClass">
+                  {{ p.uiStatus }}
+                </span>
+              </td>
+            </tr>
+          </ng-container>
+
+          <!-- Empty State -->
+          <tr *ngIf="!isLoading && displayedPurchases.length === 0">
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-folder-x fs-1 d-block mb-2"></i>
+              No records found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer Totals -->
+    <div class="card-footer bg-dark text-white py-2 px-3 small">
+      <div class="row align-items-center">
+        <div class="col-md-2">
+          Records: <b class="text-info">{{ purchasesList.length }}</b>
+        </div>
+        <div class="col-md-10 text-md-end"*ngIf="isAdmin">
+          <span class="me-3 text-uppercase">Total Bill: <b class="text-warning fs-6">{{ totalBillSum | number:'1.0-2' }}</b></span>
+          <span class="me-3 text-uppercase">Total Paid: <b class="text-success fs-6">{{ totalPaidSum | number:'1.0-2' }}</b></span>
+          <span class="me-3 text-uppercase">Pending: <b class="text-danger fs-6">{{ totalPendingSum | number:'1.0-2' }}</b></span>
+          <span class="text-uppercase">Advance: <b class="text-info fs-6">{{ totalAdvanceSum | number:'1.0-2' }}</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

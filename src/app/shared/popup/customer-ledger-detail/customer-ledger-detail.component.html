@@ -1,0 +1,103 @@
+<div class="container">
+    <h3 class="fw-bold text-center">Detail Ledger</h3>
+  
+    <div class="row no-print">
+      <div class="col-md-9">
+        <app-search [arrayObj]="fields" [collectionType]="apiEPoint" (searchQuery)="searchQuery($event)"></app-search>
+      </div>
+    </div>
+  
+    <div class="col mt-5" *ngIf="!loading && sale?.length === 0">
+      <p class="text-center fw-bold">Data not found</p>
+    </div>
+    <div class="col" *ngIf="loading">
+      <app-loader></app-loader>
+    </div>
+  
+    <div id="invoice-table" *ngIf="!loading && sale?.length > 0">
+      <div class="row">
+        <div class="text-end">
+          <span class="mx-3">From:</span> {{ searchQueryObj.startDate }} 
+          <span class="mx-3">To:</span> {{ searchQueryObj.endDate }}
+        </div>
+        <hr>
+      </div>
+      <div *ngIf="sale?.length > 0">
+        <div class="row print-row" style="border-bottom: 1px solid black;">
+          <div class="text-start col-md-6 account-name">
+            Account Name: 
+            <b class="text-primary">{{ sale[0]?.customerRef?.name }}</b>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Invoice History Table -->
+      <table class="table borderless border bg-light rounded" id="product-table">
+        <thead>
+          <tr>
+            <th>Product Name</th>
+            <th>Cross Sign</th>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let invoice of sale">
+            <ng-container *ngIf="invoice">
+              <tr *ngFor="let saleDetail of invoice?.saleDetail">
+                <td>{{ saleDetail?.productName }}</td>
+                <td>
+                  <ng-container *ngIf="saleDetail?.crossSign; else noCrossSign">
+                    <app-cross-sign
+                      [topLeft]="saleDetail?.topLeft"
+                      [topRight]="saleDetail?.topRight"
+                      [bottomLeft]="saleDetail?.bottomLeft"
+                      [bottomRight]="saleDetail?.bottomRight">
+                    </app-cross-sign>
+                  </ng-container>
+                  <ng-template #noCrossSign>---</ng-template>
+                </td>
+                <td>{{ saleDetail?.description }}</td>
+                <td>{{ saleDetail?.saleQuantity }}</td>
+                <td>{{ saleDetail?.totalPrice || 0 }}</td>
+                <td>{{ saleDetail?.totalPrice }}</td>
+              </tr>
+            </ng-container>
+          </ng-container>
+        </tbody>
+      </table>
+    
+  
+    <!-- Totals Card -->
+    <div *ngIf="sale?.length > 0" class="card shadow-sm mb-3 totals">
+      <div class="card-body">
+        <div class="row">
+          <div class="col text-center">
+            <strong class="card-title">Subtotal</strong>
+            <p class="card-text">{{ totals?.subTotal }}</p>
+          </div>
+          <div class="col text-center">
+            <strong class="card-title">Total Discount</strong>
+            <p class="card-text">{{ totals?.totalDiscount }}</p>
+          </div>
+          <div class="col text-center">
+            <strong class="card-title">Grand Total</strong>
+            <p class="card-text">{{ totals?.grandTotal + totals?.deliveryCharges }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    
+   
+  </div>
+    <!-- Print Button -->
+    <div class="row" *ngIf="sale?.length > 0">
+      <div class="col-sm-3 my-2">
+        <button class="no-print btn btn-primary btn-sm" (click)="printInvoiceHistory()">Print</button>
+      </div>
+    </div>
+  </div>
+  

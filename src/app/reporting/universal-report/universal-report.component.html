@@ -1,0 +1,139 @@
+<div class="container-fluid p-3 bg-light vh-100 d-flex flex-column" style="overflow: hidden;">
+
+  <!-- Filter Area -->
+<div class="card shadow-sm p-3 mb-3 border-0 bg-white rounded-3">
+  <div class="row align-items-end g-3">
+    <!-- User Selector moved inside row -->
+<div class="col-md-2" >
+  <label class="small fw-bold">Select User</label>
+<select class="form-select form-select-sm" [(ngModel)]="filters.userId" name="userId" (change)="onUserChange()">
+  <!-- Value ko bound rehna chahiye -->
+  <option [value]="loggedInUserId">My Own Data</option> 
+  <option *ngFor="let u of users" [value]="u._id || u.id">
+    {{ u.name }}
+  </option>
+</select>
+</div>
+
+      <!-- Report Type -->
+      <div class="col-md-2">
+        <label class="small fw-bold">Report Table</label>
+        <select class="form-select form-select-sm" [(ngModel)]="filters.reportType" name="reportType" (change)="onReportTypeChange()">
+          <option value="sale">Sale Records</option>
+          <option value="inventory">Inventory Records</option>
+          <!-- <option value="stock">Purchase Stock</option> -->
+          <option value="purchase">Purchase Invoices</option>
+        </select>
+      </div>
+
+      <!-- Date Range -->
+      <div class="col-md-4">
+        <label class="small fw-bold">Date Range</label>
+        <div class="input-group input-group-sm">
+          <input type="date" class="form-control" [(ngModel)]="filters.startDate" name="startDate">
+          <input type="date" class="form-control" [(ngModel)]="filters.endDate" name="endDate">
+          <button class="btn btn-primary" (click)="loadReport()" [disabled]="loading">Filter</button>
+        </div>
+      </div>
+
+      <!-- Excel Download -->
+  <!-- Excel Download -->
+<div class="col-md-2">
+  <button class="btn btn-success btn-sm w-100" (click)="downloadExcel()" [disabled]="loading || downloadingExcel">
+    <span *ngIf="downloadingExcel" class="spinner-border spinner-border-sm me-1" role="status"></span>
+    {{ downloadingExcel ? 'Downloading...' : 'Excel Download' }}
+  </button>
+</div>
+
+      <!-- Loading indicator -->
+      <div class="col-md-2 text-center">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm text-primary" role="status"></span>
+        <span *ngIf="loading" class="small text-muted ms-1">Loading...</span>
+      </div>
+
+      <!-- <div class="col-12 mt-2">
+        <div class="d-flex flex-wrap gap-2">
+          <div *ngFor="let col of allColumns" class="form-check form-check-inline border p-1 rounded bg-white shadow-sm">
+            <input class="form-check-input ms-1" type="checkbox" [id]="filters.reportType + '_' + col.id" [(ngModel)]="col.selected" [name]="filters.reportType + '_' + col.id" (change)="loadReport()">
+            <label class="form-check-label small me-2 cursor-pointer" [for]="filters.reportType + '_' + col.id">{{col.label}}</label>
+          </div>
+        </div>
+      </div> -->
+
+<!-- Search Box -->
+<div class="col-12 mt-2">
+  <div class="input-group input-group-sm">
+    <input type="text" class="form-control" 
+      [(ngModel)]="filters.search" name="search" 
+      placeholder="Search Product / Invoice / Customer / Supplier..." 
+      (keyup.enter)="loadReport()">
+    <button class="btn btn-outline-secondary" type="button" 
+      *ngIf="filters.search" (click)="clearSearch()">×</button>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <!-- Table Box: header+body scroll, footer always fixed at the bottom of this box -->
+  <div class="flex-grow-1 bg-white shadow-sm rounded-3 border d-flex flex-column" style="overflow: hidden;">
+
+    <!-- Scrollable header + body -->
+    <div class="flex-grow-1 overflow-auto" (scroll)="onTableScroll($event)">
+      <table class="table table-sm table-hover mb-0" style="table-layout: fixed; width: 100%;">
+        <colgroup>
+          <col *ngFor="let col of selectedCols" [style.width.%]="100 / selectedCols.length">
+        </colgroup>
+        <thead class="bg-dark text-white sticky-top">
+          <tr>
+            <th *ngFor="let col of selectedCols" class="py-2 px-3 fw-normal small">{{ col.label }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of reportData">
+            <td *ngFor="let col of selectedCols" class="px-3 py-2 border-bottom small">
+              <span [ngClass]="{
+                'text-success fw-bold': col.id.toLowerCase().includes('profit') || col.id.toLowerCase().includes('received') || col.id.toLowerCase().includes('paid'),
+                'text-danger': col.id.toLowerCase().includes('discount') || col.id.toLowerCase().includes('remaining')
+              }">
+                 {{ getValue(row, col.id) }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="!loading && reportData.length === 0" class="text-center p-5 text-muted">
+        No records found.
+      </div>
+
+      <div *ngIf="loadingMore" class="text-center p-2 text-muted small">
+        <span class="spinner-border spinner-border-sm me-1" role="status"></span> Loading more...
+      </div>
+    </div>
+
+    <!-- Footer: always fixed at the bottom of the box, data kam ho ya zyada -->
+    <table *ngIf="reportData.length > 0" class="table table-sm mb-0" style="table-layout: fixed; width: 100%;">
+      <colgroup>
+        <col *ngFor="let col of selectedCols" [style.width.%]="100 / selectedCols.length">
+      </colgroup>
+      <tbody>
+        <tr>
+          <td *ngFor="let col of selectedCols; let i = index" class="px-3 py-2 small fw-bold text-white" style="background-color:#212529;">
+            <ng-container *ngIf="getColumnTotal(col.id) !== null; else totalLabel">
+              {{ getColumnTotal(col.id) | number }}
+            </ng-container>
+            <ng-template #totalLabel>{{ i === 0 ? 'Total' : '' }}</ng-template>
+          </td>
+        </tr>
+        <tr>
+          <td [attr.colspan]="selectedCols.length" class="px-3 py-1 small text-white-50" style="background-color:#212529;">
+            Records: {{ totalRecords }} | Loaded: {{ reportData.length }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div>

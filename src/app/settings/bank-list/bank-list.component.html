@@ -1,0 +1,25 @@
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="col-md-3 mb-1"  *ngIf="dataLength < 0 ||  dataLength===0">
+                <app-button [buttonText]="'Add Bank'" (buttonClick)="openModal()"></app-button>
+            </div>
+            
+            <div class="card shadow">
+                <div class="card-body">
+                    <h5 class="card-title text-center fw-bold">Bank Type List</h5>
+                    <div class="card-body text-center" *ngIf="loading">
+                        <span >Loading...</span>
+                   </div>
+                    <ol class="list-group"  *ngIf="!loading">
+                        <li *ngFor="let banks of banks" class="list-group-item">{{ banks }}</li>
+                    </ol>
+                </div>
+                
+                <div class="card-footer text-muted d-flex justify-content-end"  >
+                    <button class="btn btn-sm btn-outline-primary me-2" (click)="onEdit('edit', bankData)">Edit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,2 @@
+// export const excelHeadings = ["S.No","CRMID","Notification No","Order No","Upload Date","Equipment No",
+// "Distributor","Customer Name","Phone No","Street","Address","City Name","Remarks","Territory", ]

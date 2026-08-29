@@ -1,0 +1,428 @@
+<div class="wraper">
+<form [formGroup]="stockForm" class="needs-validation">
+  <div class="purchase-container d-flex flex-column flex-lg-row">
+    <div class="left-section flex-grow-1 me-lg-3 mb-3 mb-lg-0">
+
+      <!-- Supplier, Invoice & PRODUCT SEARCH Section - FIXED TOP -->
+      <div class="card shadow-sm sticky-top z-1 bg-white mb-3" style="top: 0;">
+        <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="card-title mb-0 fs-6">
+            <i class="bi bi-building me-1"></i>Supplier & Product Info
+          </h6>
+          <button type="button" class="btn btn-sm btn-light py-1 px-2" (click)="openModal()">
+            <i class="bi bi-plus-circle me-1"></i>Add Supplier
+          </button>
+        </div>
+
+        <div class="card-body p-2">
+          <!-- Supplier & Invoice Row -->
+          <div class="row g-2 align-items-end mb-2">
+            <div class="col-md-6 col-lg-3">
+               <label for="user" class="form-label-sm mb-0">Shop Name <span class="text-danger">*</span></label>
+<ng-select 
+    [items]="allUsers" 
+    bindLabel="name" 
+    bindValue="_id" 
+    formControlName="user" 
+    (change)="onShopSelect($event)"
+    placeholder="User Select Karein">
+</ng-select>
+</div>
+            <div class="col-md-6 col-lg-3">
+              <label for="supplierRef" class="form-label-sm mb-0">Supplier <span class="text-danger">*</span></label>
+              <ng-select class="form-control-sm custom-ng-select"
+                placeholder="Search Name"
+                [items]="suppliers"
+                (change)="onSupplierSelect($event)"
+                bindLabel="name"
+                formControlName="supplierRef"
+                (search)="onSupplierSearch($event)"
+                [clearable]="false"
+                [appendTo]="'body'"
+              ></ng-select>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <label for="invoiceNo" class="form-label-sm mb-0">Invoice No <span class="text-danger">*</span></label>
+              <input
+                placeholder="Invoice No"
+                type="text"
+                class="form-control form-control-sm"
+                id="invoiceNo"
+                formControlName="invoiceNo"
+              />
+            </div>
+
+            <!-- Product Search by Name -->
+            <div class="col-md-6 col-lg-3">
+              <label class="form-label-sm mb-0">
+                <i class="bi bi-search me-1"></i>Product by Name
+              </label>
+              <ng-select 
+                class="form-control-sm custom-ng-select product-name-search"
+                placeholder="Search by name"
+                [items]="options"
+                (change)="onProductSearchSelect($event)"
+                bindLabel="name"
+                [clearable]="true"
+                (search)="onSearch($event)"
+                #productNameSelect
+                [appendTo]="'body'"
+                [virtualScroll]="true"
+                [loading]="loadingProducts"
+                [closeOnSelect]="true"
+                [hideSelected]="false"
+                dropdownPosition="auto">
+          
+                <!-- Custom template for full product name display -->
+                <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+                  <div class="product-option-wrapper">
+                    <div class="product-name-full" [title]="item.name">
+                      <strong class="product-name-text">{{item.name}}</strong>
+                    </div>
+                    <div class="product-meta">
+                      <span class="badge bg-info me-1">{{item.productId}}</span>
+                      <span class="text-muted small" *ngIf="item.category">{{item.category}}</span>
+                      <span class="text-success small ms-auto" *ngIf="item.stock">
+                        Stock: {{item.stock}}
+                      </span>
+                    </div>
+                  </div>
+                </ng-template>
+                
+                <!-- Selected item template -->
+                <ng-template ng-label-tmp let-item="item">
+                  <span class="selected-product-name" [title]="item.name">
+                    {{item.name}}
+                  </span>
+                </ng-template>
+                
+                <!-- No items found template -->
+                <ng-template ng-notfound-tmp let-searchTerm="searchTerm">
+                  <div class="custom-not-found">
+                    <i class="bi bi-search me-2"></i>
+                    No products found for "{{searchTerm}}"
+                  </div>
+                </ng-template>
+                
+                <!-- Loading template -->
+                <ng-template ng-loadingtext-tmp>
+                  <div class="custom-loading">
+                    <i class="bi bi-arrow-clockwise spin me-2"></i>
+                    Searching products...
+                  </div>
+                </ng-template>
+              </ng-select>
+            </div>
+
+            <!-- Barcode Scanner Input -->
+            <div class="col-md-6 col-lg-6">
+              <label class="form-label-sm mb-0">
+                <i class="bi bi-upc-scan me-1"></i>Barcode/ID
+                <span class="badge bg-success ms-1" *ngIf="scannerActive">
+                  <i class="bi bi-broadcast"></i> Active
+                </span>
+              </label>
+              <div class="input-group input-group-sm">
+                <input
+                  type="text"
+                  class="form-control form-control-sm barcode-input"
+                  placeholder="Scan or type ID"
+                  formControlName="barcode"
+                  #barcodeInput
+                  (keyup.enter)="onBarcodeScanned()"
+                  autocomplete="off"
+                  autofocus
+                />
+                <button 
+                  class="btn btn-outline-secondary btn-sm" 
+                  type="button"
+                  (click)="clearBarcode()"
+                  [disabled]="!stockForm.get('barcode')?.value">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamically Added Products Section -->
+      <div class="card shadow-sm" *ngIf="itemDetails.controls.length > 0">
+        <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="card-title mb-0 fs-6">
+            <i class="bi bi-box-seam me-1"></i>Selected Products ({{itemDetails.controls.length}})
+          </h6>
+          <span class="badge bg-light text-dark">
+            Items: {{itemDetails.controls.length}}
+          </span>
+        </div>
+        <div class="card-body p-2" formArrayName="itemDetails">
+          <div *ngFor="let product of itemDetails.controls; let i = index"
+               [formGroupName]="i" class="product-entry-condensed p-2 mb-2 border rounded">
+            <div class="row g-1 align-items-center">
+              <!-- Product Name/ID & Remove Button - First row -->
+              <div class="col-12 d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+                <div class="d-flex align-items-center me-2 flex-grow-1 product-header">
+                  <span class="product-badge-name" [title]="product.get('productRef')?.value?.name">
+                    <i class="bi bi-box me-1"></i>
+                    {{product.get('productRef')?.value?.name}}
+                  </span>
+                  <span class="badge bg-secondary ms-2">
+                    ID: {{product.get('productRef')?.value?.productId}}
+                  </span>
+                </div>
+                <button type="button" (click)="removeProduct(i)"
+                        class="btn btn-danger btn-sm remove-btn"
+                        title="Remove Product">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+
+              <!-- Product Details Grid -->
+              <div class="col-md-6 col-xl-3">
+                <div class="input-group-compact">
+                  <div class="input-compact">
+                    <label class="form-label-xs">Pack Type</label>
+                    <input class="form-control form-control-sm" formControlName="packType" placeholder="Type">
+                  </div>
+                  <div class="input-compact">
+                    <label class="form-label-xs">Unit</label>
+                    <input type="text" class="form-control form-control-sm" formControlName="unit" placeholder="Unit">
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-xl-2">
+                <div class="input-group-compact">
+                  <div class="input-compact">
+                    <label class="form-label-xs">Pack Qty</label>
+                    <input type="number" class="form-control form-control-sm" formControlName="packQuantity" placeholder="0">
+                  </div>
+                  <div class="input-compact">
+                    <label class="form-label-xs">Unit/Pack</label>
+                    <input type="number" class="form-control form-control-sm" formControlName="unitPerpack" placeholder="0">
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-xl-2">
+                <div class="input-group-compact">
+                  <div class="input-compact">
+                    <label class="form-label-xs">Extra</label>
+                    <input type="number" class="form-control form-control-sm" formControlName="extraUnit" placeholder="0">
+                  </div>
+                  <div class="input-compact">
+                    <label class="form-label-xs">Total Units</label>
+                    <input type="number" class="form-control form-control-sm total-units" formControlName="totalUnits" readonly>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-xl-2">
+                <div class="input-group-compact">
+                  <div class="input-compact">
+                    <label class="form-label-xs">Unit Price</label>
+                    <input type="number" class="form-control form-control-sm" formControlName="unitPrice" placeholder="0">
+                  </div>
+                  <div class="input-compact">
+                    <label class="form-label-xs">Disc %</label>
+                    <input type="number" class="form-control form-control-sm" formControlName="discount" placeholder="0">
+                  </div>
+                </div>
+                <div class="prev-price" *ngIf="product.get('previousePrice')?.value">
+                  <small class="text-warning">
+                    <i class="bi bi-clock-history"></i> Prev: {{product.get('previousePrice')?.value | currency:'PKR '}}
+                  </small>
+                </div>
+              </div>
+
+              <div class="col-md-6 col-xl-3">
+                <div class="input-compact">
+                  <label class="form-label-xs">Total Price</label>
+                  <input type="number" class="form-control form-control-sm total-price" formControlName="totalPrice" >
+                </div>
+              </div>
+
+              <!-- Second row - Sale prices and expiry -->
+              <div class="col-12 mt-2 pt-2 border-top">
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <div class="input-group-compact">
+                      <div class="input-compact">
+                        <label class="form-label-xs">Sale Price</label>
+                        <input type="number" class="form-control form-control-sm" formControlName="salePrice" placeholder="0.00">
+                      </div>
+                       <div class="input-compact">
+                        <label class="form-label-xs">Sale Discount</label>
+                        <input type="number" class="form-control form-control-sm" formControlName="saleDiscount" placeholder="0.00">
+                      </div>
+                      <div class="input-compact">
+                        <label class="form-label-xs">Wholesale</label>
+                        <input type="number" class="form-control form-control-sm" formControlName="wholeSalePrice" placeholder="0.00">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <mat-form-field class="w-100 compact-datepicker">
+                      <mat-label>Expiry Date</mat-label>
+                      <input matInput [matDatepicker]="picker" formControlName="expiryDate" class="form-control-sm">
+                      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                      <mat-datepicker #picker></mat-datepicker>
+                    </mat-form-field>
+                  </div>
+                  <!-- <div class="col-md-3">
+                    <label class="form-label-xs">Notes</label>
+                    <textarea class="form-control form-control-sm" formControlName="description" rows="1" placeholder="Optional notes..."></textarea>
+                  </div> -->
+                       <div class="col-md-4">
+                        <label class="form-label-xs">Stock BarCode</label>
+                        <input type="text" class="form-control form-control-sm" formControlName="stockBarCode" placeholder="AB123">
+                      </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State for Products -->
+      <div *ngIf="itemDetails.controls.length === 0" class="card shadow-sm empty-state">
+        <div class="card-body text-center py-4">
+          <i class="bi bi-upc-scan display-4 text-muted"></i>
+          <p class="mt-3 mb-2 text-muted">No products added yet</p>
+          <p class="small text-muted">Use the barcode scanner or search above to add products</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SECTION - Fixed Payment Details -->
+    <div class="right-section col-lg-4 sticky-top z-1" style="height: fit-content; top: 0;">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white py-2">
+          <h6 class="card-title mb-0 fs-6">
+            <i class="bi bi-credit-card me-1"></i>Payment Details
+          </h6>
+        </div>
+        <div class="card-body p-2">
+          <div class="row g-2">
+            <!-- Payment Method -->
+            <div class="col-12">
+              <label class="form-label-sm mb-0">
+                <i class="bi bi-wallet2 me-1"></i>Payment Method <span class="text-danger">*</span>
+              </label>
+              <ng-select class="form-control-sm custom-ng-select"
+                [items]="paymentAccounts"
+                bindLabel="accountTitle"
+                formControlName="paymentMethod"
+                [appendTo]="'body'"
+                placeholder="Select payment method"
+              ></ng-select>
+            </div>
+
+            <!-- Purchase Date -->
+            <div class="col-12">
+              <mat-form-field class="w-100 compact-datepicker">
+                <mat-label>Purchase Date</mat-label>
+                <input matInput [matDatepicker]="purchasePicker" formControlName="purchaseDate" class="form-control-sm">
+                <mat-datepicker-toggle matSuffix [for]="purchasePicker"></mat-datepicker-toggle>
+                <mat-datepicker #purchasePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+
+            <!-- Payment Made By -->
+            <div class="col-12">
+              <label class="form-label-sm mb-0">
+                <i class="bi bi-person me-1"></i>Payment Made By
+              </label>
+              <input type="text" class="form-control form-control-sm"
+                     formControlName="paymentMadeBy" placeholder="Enter name">
+            </div>
+
+            <!-- Extra Discount & Delivery Charges -->
+            <div class="col-6">
+              <label class="form-label-sm mb-0">Extra Discount</label>
+              <div class="input-group input-group-sm">
+                <input type="number" class="form-control form-control-sm"
+                       formControlName="extraDiscount" placeholder="0">
+                <span class="input-group-text">PKR</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <label class="form-label-sm mb-0">Delivery Charges</label>
+              <div class="input-group input-group-sm">
+                <input type="number" class="form-control form-control-sm"
+                       formControlName="deliveryCharges" placeholder="0">
+                <span class="input-group-text">PKR</span>
+              </div>
+            </div>
+
+            <!-- Amount Paid -->
+            <div class="col-12">
+              <label class="form-label-sm mb-0">
+                <i class="bi bi-cash me-1"></i>Amount Paid
+              </label>
+              <div class="input-group input-group-sm">
+                <input type="number" class="form-control form-control-sm"
+                       formControlName="paidAmount" placeholder="Enter amount">
+                <span class="input-group-text">PKR</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Summary -->
+          <div class="payment-summary pt-2 mt-2 border-top">
+            <div class="summary-row d-flex justify-content-between mb-1">
+              <span class="label text-muted">Sub Total:</span>
+              <span class="value fw-bold">{{stockForm.get('subTotal')?.value || 0 | currency:'PKR '}}</span>
+            </div>
+            <div class="summary-row d-flex justify-content-between mb-1">
+              <span class="label text-muted">Total Discount:</span>
+              <span class="value text-danger">-{{stockForm.get('totalDiscount')?.value || 0 | currency:'PKR '}}</span>
+            </div>
+            <div class="summary-row d-flex justify-content-between mb-1 pt-1 border-top">
+              <span class="label fw-bold text-dark">Payable Amount:</span>
+              <span class="value fw-bold text-primary fs-6">{{stockForm.get('totalAfterDiscount')?.value || 0 | currency:'PKR '}}</span>
+            </div>
+            <div class="summary-row d-flex justify-content-between mb-1">
+              <span class="label text-muted">Paid Amount:</span>
+              <span class="value fw-bold text-success">{{stockForm.get('paidAmount')?.value || 0 | currency:'PKR '}}</span>
+            </div>
+            <div class="summary-row d-flex justify-content-between mb-1 pt-1 border-top">
+              <span class="label fw-bold text-dark">Remaining:</span>
+              <span class="value fw-bold" [ngClass]="{'text-warning': stockForm.get('remainingAmount')?.value > 0, 'text-success': stockForm.get('remainingAmount')?.value <= 0}">
+                {{stockForm.get('remainingAmount')?.value || 0 | currency:'PKR '}}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons mt-3">
+        <ng-container *ngIf="!editMode">
+          <button type="button"
+                  class="btn btn-primary w-100 btn-sm d-flex align-items-center justify-content-center"
+                  (click)="onBtnClick()"
+                  [disabled]="!stockForm.valid || isSubmitting">
+            <i class="bi bi-plus-circle me-2" *ngIf="!isSubmitting"></i>
+            <span class="spinner-border spinner-border-sm me-2" *ngIf="isSubmitting"></span>
+            {{isSubmitting ? 'Processing...' : 'Add Purchase'}}
+          </button>
+        </ng-container>
+        <ng-container *ngIf="editMode">
+          <button type="button"
+                  class="btn btn-success w-100 btn-sm d-flex align-items-center justify-content-center"
+                  (click)="Update()"
+                  [disabled]="!stockForm.valid || isSubmitting">
+            <i class="bi bi-check-circle me-2" *ngIf="!isSubmitting"></i>
+            <span class="spinner-border spinner-border-sm me-2" *ngIf="isSubmitting"></span>
+            {{isSubmitting ? 'Updating...' : 'Update Purchase'}}
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</form>
+</div>

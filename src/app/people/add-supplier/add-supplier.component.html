@@ -1,0 +1,129 @@
+
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h3 class="fw-blod mt-2 text-center"> {{message}} </h3>
+    </div>
+    
+  </div>
+  <hr>
+  
+  <div class="container-fluid">
+  
+    <form [formGroup]="supplierForm" (ngSubmit)="onSubmit()" class="mt-2">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group mb-3">
+            <!-- <input type="text" id="name" class="form-control shadow-sm" formControlName="name" placeholder="Company Name"> -->
+              <div class="form-group">
+               
+                <div class="position-relative">
+                  <input
+                    id="supplierName"
+                    formControlName="name"
+                    type="text"
+                    class="form-control"
+                    [ngbTypeahead]="searchSupplier"
+                    [inputFormatter]="formatSupplierName"
+                    [resultFormatter]="formatSupplierName"
+                    [editable]="true"
+                    placeholder="Search Name"
+                    (selectItem)="onSupplierSelect($event)"
+                    
+                    #instance="ngbTypeahead"
+                  />
+                  <div *ngIf="searching" class="spinner-border spinner-border-sm position-absolute" 
+                       style="right: 10px; top: 10px;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+              </div>
+          
+          </div>
+       
+          <div class="form-group mb-3">
+            <input type="text" id="address" class="form-control shadow-sm" formControlName="address" placeholder="Address">
+          </div>
+    
+          <div class="form-group mb-3">
+            <input type="text" id="city" class="form-control shadow-sm" formControlName="city" placeholder="City Name">
+          </div>
+          <div class="form-group mb-3">
+            <input type="text" id="ownerName" class="form-control shadow-sm" formControlName="ownerName" placeholder="Owner Name (Optional):">
+          </div>
+          <div class="form-group mb-3">
+            <input type="email" id="email" class="form-control shadow-sm" formControlName="email" placeholder="Email">
+          </div>
+          <div class="form-group mb-3">
+            <input type="text" id="phone" class="form-control shadow-sm" formControlName="phone" placeholder="Phone">
+          </div>
+          <!-- <div class="form-group mb-3">
+            <input type="text" id="openingBalance" class="form-control shadow-sm" formControlName="openingBalance" placeholder="Opening Balance">
+          </div> -->
+          <div>
+            <app-upload-image [label]="'Upload QR Image'"></app-upload-image>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group mb-3">
+            <input type="text" id="businessName" class="form-control shadow-sm" formControlName="businessName" placeholder="Business Name">
+          </div>
+          <div class="form-group mb-3">
+            <input type="text" id="address1" class="form-control shadow-sm" formControlName="address1" placeholder="Address-2 ">
+          </div>
+          <div class="form-group mb-3">
+            <input type="text" id="whatsapp" class="form-control shadow-sm" formControlName="whatsapp" placeholder="WhatsApp">
+          </div>
+          <div class="form-group mb-3">
+            <input type="text" id="weChat" class="form-control shadow-sm" formControlName="weChat" placeholder="WeChat">
+          </div>
+        
+          <div class="form-group mb-3">
+            <select class="form-control shadow-sm" id="supplierType" formControlName="supplierType" >
+              <option value="" hidden active> Supplier Type </option>
+              <option value="Retail">Local</option>
+              <option value="Sale">International</option>
+            </select>
+          </div>
+        <!--       
+          <div class="form-group mb-3">
+         
+            <select class="form-control shadow-sm" id="paymentType"  formControlName="paymentType" >
+              <option value="" hidden active>Select payment type</option>
+              <option value="bank">Bank</option>
+              <option value="jazzcash">JazzCash</option>
+              <option value="other">Other</option>
+            </select>
+          </div> -->
+        
+          <!-- <div  class="form-group mb-3">
+            <select id="paymentMethod" class="form-control shadow-sm" formControlName="paymentMethod" >
+              <option value="" active hidden>Payment Method</option>
+               <option *ngFor="let payment of paymentAccounts" [ngValue]="payment">{{payment.accountTitle}}</option>
+            
+            </select>
+              <div *ngIf="supplierForm.get('paymentMethod').invalid && supplierForm.get('paymentMethod').touched" class="text-danger">
+                Payment Method Name is required
+              </div>
+          </div> -->
+  
+          <!-- <div class="form-group mb-3">
+            <input type="text" id="accountNo" class="form-control shadow-sm" formControlName="accountNo" placeholder="AccountNo">
+          </div> -->
+        
+          <!-- <div class="form-group mb-3">
+           
+            <input type="text" class="form-control shadow-sm" formControlName="accountTitle" id="accountTitle" placeholder="Account Title" >
+          </div> -->
+        
+          <!-- Image Upload Component -->
+       
+        </div>
+        
+      </div>
+      <div class="text-end my-3">
+        <button type="submit" [disabled]="supplierForm.invalid || isSubmitting" class="btn btn-primary btn-sm">Submit</button>
+      </div>
+    </form>
+  </div>
+  

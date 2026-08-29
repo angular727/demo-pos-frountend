@@ -1,0 +1,121 @@
+<div class="container-fluid p-2">
+  <!-- Header Section -->
+  <!-- <div class="row mb-4">
+    <div class="col">
+      <h2>Cash Management Dashboard</h2>
+    </div>
+  </div> -->
+
+  <!-- Controls Section -->
+  <div class="row mb-6">
+    <!-- View Toggle -->
+    <div class="col-md-5">
+      <div class="btn-group w-100">
+        <button 
+          [class.active]="selectedView === 'daily'"
+          (click)="onViewChange('daily')"
+          class="btn btn-outline-primary">
+          Today Cash
+        </button>
+        <button 
+        [class.active]="selectedView === 'yesterday'"
+        (click)="onViewChange('yesterday')"
+        class="btn btn-outline-primary">
+        Yesterday Cash
+      </button>
+        <button 
+          [class.active]="selectedView === 'weekly'"
+          (click)="onViewChange('weekly')"
+          class="btn btn-outline-primary">
+          This Week Cash
+        </button>
+      </div>
+    </div>
+
+    <!-- Date Range Picker -->
+
+    <!-- <div class="col-md-5">
+      <div class="input-group">
+        <input
+          class="form-control"
+          placeholder="From date"
+          name="fromDate"
+          [(ngModel)]="fromDate"
+          ngbDatepicker
+          #fromDatePicker="ngbDatepicker">
+        <button class="btn btn-outline-secondary calendar" (click)="fromDatePicker.toggle()">
+          <i class="fas fa-calendar"></i>
+        </button>
+        <input
+          class="form-control"
+          placeholder="To date"
+          name="toDate"
+          [(ngModel)]="toDate"
+          ngbDatepicker
+          #toDatePicker="ngbDatepicker">
+        <button class="btn btn-outline-secondary calendar" (click)="toDatePicker.toggle()">
+          <i class="fas fa-calendar"></i>
+        </button>
+        <button class="btn btn-primary" (click)="onDateRangeChange()">Apply</button>
+      </div>
+    </div> -->
+
+    <!-- Filter Dropdown -->
+    <div class="col-md-6">
+      <select 
+        class="form-select" 
+        [(ngModel)]="selectedFilter"
+        (ngModelChange)="onFilterChange($event)">
+        <option *ngFor="let option of filterOptions" [value]="option.id">
+          {{option.label}}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mb-4 mt-4">
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Cash Rceived </h5>
+          <p class="card-text text-success">
+            {{ cashEntries.totalCredit | number:'1.2-2' }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Amount Due</h5>
+          <p class="card-text text-danger">
+            {{ cashEntries.totalDebit | number:'1.2-2' }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Net Balance </h5>
+          <p class="card-text" [ngClass]="getAmountClass(cashEntries.balance)">
+            {{ cashEntries.balance | number:'1.2-2' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+  <!-- Transactions Table -->
+
+  <app-generic-table
+    (dataFound)="totals($event)"
+    [apiEndpoint]="apiEndpoint"
+    [columns]="columns"
+    [extraParams]="extraParams"
+    [options]="options"
+    [tableId]="tableId"
+  >
+  </app-generic-table>

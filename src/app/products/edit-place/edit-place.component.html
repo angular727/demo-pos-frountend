@@ -1,0 +1,84 @@
+<div class="modal-header">
+    <h3 class="text-center">{{productStock?.productName}}</h3>
+      <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()"></button>
+    </div>
+    <div class="container mt-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Location Stock Management</h5>
+        </div>
+        <div class="card-body">
+          <!-- Loading Indicator -->
+          <div *ngIf="loading" class="text-center mb-3">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+  
+          <!-- Show form only when initialized -->
+          <ng-container *ngIf="locationForm">
+            <div class="d-flex justify-content-between mb-3">
+              <span>Total Stock: {{ totalInventory }}</span>
+              <span>Remaining Stock: {{ getRemainingStock() }}</span>
+            </div>
+  
+            <!-- Error Alert -->
+            <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+              {{ error }}
+              <button type="button" class="btn-close" (click)="error = ''" aria-label="Close"></button>
+            </div>
+  
+            <form [formGroup]="locationForm" >
+              <div formArrayName="locations">
+                <div *ngFor="let locations of getLocations().controls; let i=index" [formGroupName]="i" 
+                     class="row mb-3 align-items-center">
+                  <div class="col-md-4">
+                    <select class="form-select" formControlName="name" 
+                            [class.is-invalid]="isFieldInvalid(locations, 'name')">
+                      <option value="">Select Place</option>
+                      <option *ngFor="let location of availableLocations" [value]="location.name">
+                        {{ location.name }}
+                      </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="isFieldInvalid(locations, 'name')">
+                      Please select a place name
+                    </div>
+                  </div>
+                 
+                  <div class="col-md-3">
+                    <input type="number" class="form-control" formControlName="quantity" 
+                           placeholder="Quantity" min="0" [max]="totalInventory"
+                           (input)="onQuantityChange(i)" [class.is-invalid]="isFieldInvalid(locations, 'quantity')">
+                    <div class="invalid-feedback" *ngIf="isFieldInvalid(locations, 'quantity')">
+                      Invalid quantity
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-danger" 
+                            (click)="removeLocation(i)"
+                            [disabled]="getLocations().length <= 1">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+  
+              <button type="button" class="btn btn-outline-primary w-100 text-dark" (click)="addLocation()">
+                <i class="bi bi-plus"></i> Add Location
+              </button>
+            
+            </form>
+          </ng-container>
+        </div>
+        <div class="text-end">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="!validateTotalStock() || locationForm.invalid" (click)="onSubmit()">Submit</button>
+        </div>
+      </div>
+    </div>
+  
+  
+    
+  
+  <hr>
+  
+    

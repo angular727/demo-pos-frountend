@@ -1,0 +1,183 @@
+// Table Container Styles
+.table-container {
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  
+  // Custom scrollbars
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+    
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+}
+
+// Fixed Table Layout
+.table-fixed {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 1000px; // Minimum width to trigger horizontal scroll
+  
+  // Prevent text wrapping
+  td, th {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+  }
+  
+  // Sticky header
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #f8f9fa !important;
+    box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// Main Table Column Widths
+.customer-name-col {
+  width: 200px !important;
+  min-width: 200px;
+}
+
+.balance-col {
+  width: 120px !important;
+  min-width: 120px;
+}
+
+.aging-col {
+  width: 100px !important;
+  min-width: 100px;
+}
+
+.action-col {
+  width: 100px !important;
+  min-width: 100px;
+}
+
+// Modal Table Column Widths
+.date-col {
+  width: 100px !important;
+  min-width: 100px;
+}
+
+.type-col {
+  width: 120px !important;
+  min-width: 120px;
+}
+
+.ref-col {
+  width: 120px !important;
+  min-width: 120px;
+}
+
+.desc-col {
+  width: 150px !important;
+  min-width: 150px;
+}
+
+.amount-col {
+  width: 100px !important;
+  min-width: 100px;
+}
+
+.days-col {
+  width: 80px !important;
+  min-width: 80px;
+}
+
+// Text truncation with tooltip
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
+}
+
+// Badge styling for aging amounts
+.badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+// Custom orange badge color
+.bg-orange {
+  background-color: #fd7e14 !important;
+}
+
+// Text orange color
+.text-orange {
+  color: #fd7e14 !important;
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .table-container {
+    height: 400px !important;
+  }
+  
+  .table-fixed {
+    min-width: 800px;
+  }
+  
+  .customer-name-col {
+    width: 150px !important;
+    min-width: 150px;
+  }
+  
+  .balance-col,
+  .aging-col {
+    width: 80px !important;
+    min-width: 80px;
+  }
+}
+
+// Loading spinner container
+.text-center.py-5 {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+// Card shadow enhancement
+.card.shadow {
+  box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15) !important;
+}
+
+// Modal enhancements
+.modal-body {
+  padding: 1rem;
+  
+  .table-container {
+    margin: -0.5rem;
+  }
+}
+
+// Table hover effects
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 123, 255, 0.05);
+}
+
+// Button styling
+.btn-outline-primary.btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  border-radius: 0.2rem;
+}

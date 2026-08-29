@@ -1,0 +1,61 @@
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold text-primary mb-0">Stock Adjustment History</h4>
+    <div class="d-flex gap-2">
+      <button class="btn btn-success btn-sm fw-bold shadow-sm" (click)="exportToExcel()" [disabled]="isLoading">
+        <i class="fa fa-file-excel-o"></i> Excel Export
+      </button>
+      <select class="form-select form-select-sm w-auto fw-bold text-primary border-primary" [(ngModel)]="selectedUserId" (change)="onUserChange()">
+        <option *ngFor="let u of userList" [value]="u._id">{{ u.name }}</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card p-2 mb-3 bg-light border-0 shadow-sm">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4"><input type="text" class="form-control form-control-sm border-0" placeholder="Search product/batch..." [(ngModel)]="filters.productName" (input)="onSearchChange()"></div>
+      <div class="col-md-3"><input type="date" class="form-control form-control-sm border-0" [(ngModel)]="filters.startDate" (change)="resetAndFetch()"></div>
+      <div class="col-md-3"><input type="date" class="form-control form-control-sm border-0" [(ngModel)]="filters.endDate" (change)="resetAndFetch()"></div>
+      <div class="col-md-2"><button class="btn btn-secondary btn-sm w-100" (click)="resetFilters()">Reset</button></div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 overflow-hidden">
+    <div class="table-responsive" style="max-height: 65vh; overflow-y: auto;" (scroll)="onTableScroll($event)">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark small shadow-sm" style="position: sticky; top: 0; z-index: 1021;">
+          <tr>
+            <th>Date</th>
+            <th>Product Details</th>
+            <th>Batch No</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Total Cost</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          <tr *ngFor="let item of inventoryData">
+            <td>{{ item.date | date:'dd-MM-yyyy' }}</td>
+            <td class="fw-bold">{{ item.productName }}</td>
+            <td><span class="badge bg-light text-dark border">{{ item.batchNumber }}</span></td>
+            <td class="text-center fw-bold" [ngClass]="item.quantity >= 0 ? 'text-success' : 'text-danger'">
+              {{ item.quantity > 0 ? '+' : '' }}{{ item.quantity }}
+            </td>
+            <td class="text-end text-muted">{{ item.unitPrice | number:'1.2-2' }}</td>
+            <td class="text-end fw-bold" [ngClass]="item.totalCost >= 0 ? 'text-success' : 'text-danger'">
+              {{ item.totalCost | number:'1.2-2' }}
+            </td>
+            <td class="text-muted small">{{ item.reason }}</td>
+          </tr>
+        </tbody>
+        <tfoot class="bg-white border-top border-2 sticky-bottom" style="position: sticky; bottom: 0; z-index: 1020; box-shadow: 0 -4px 10px rgba(0,0,0,0.1);">
+          <tr class="fw-bold text-success" style="background-color: #f8fff9;"><td colspan="3" class="text-end py-1">Total Plus (+):</td><td class="text-center py-1">{{ reportTotals.plusQty || 0 }}</td><td></td><td class="text-end py-1">{{ reportTotals.plusCost || 0 | number:'1.2-2' }}</td><td></td></tr>
+          <tr class="fw-bold text-danger" style="background-color: #fff9f9;"><td colspan="3" class="text-end py-1">Total Minus (-):</td><td class="text-center py-1">{{ reportTotals.minusQty || 0 }}</td><td></td><td class="text-end py-1">{{ reportTotals.minusCost || 0 | number:'1.2-2' }}</td><td></td></tr>
+          <tr class="table-dark fw-bold"><td colspan="3" class="text-end py-2">NET GRAND TOTAL:</td><td class="text-center py-2 text-warning">{{ reportTotals.totalQty }}</td><td></td><td class="text-end py-2 text-warning">{{ reportTotals.totalCost | number:'1.2-2' }}</td><td></td></tr>
+        </tfoot>
+      </table>
+      <div *ngIf="isMoreLoading" class="text-center p-3 border-top bg-light"><div class="spinner-border spinner-border-sm text-primary"></div></div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<div class="container-fluid">
+    <div>
+      <button type="button" class="btn btn-sm btn-primary mb-1" (click)="openModal()">Add</button>
+    </div>
+    <div class="row">
+      <div class="col-md-4" *ngFor="let record of invoiceRecord">
+        <div class="card shadow-sm border mb-4">
+          <div class="card-body">
+            <h5 class="card-title">Title: {{ record.title }}</h5>
+        
+            <p><strong>Invoice No:</strong> {{ record.invoiceNo }}</p>
+            <p><strong>Created At:</strong> {{ record.createdAt | date}}</p>
+            <p class="card-text">{{ record.description }}</p>
+          </div>
+  
+      
+          <div class="row g-3">
+            <div class="col-12">
+           
+              <div class="d-flex gap-3 px-2" style="overflow-x: auto; white-space: nowrap;">
+                <div *ngFor="let img of record.images">
+                  <img
+                    class="img-thumbnail shadow"
+                    [src]="img || 'https://via.placeholder.com/300x250'"
+                    alt="Image"
+                    style="width: 200px; height: 150px; object-fit: cover;"
+                    (click)="openImagePreview(img)"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <div class="text-end">
+            <button type="button" class="btn btn-primary btn-sm" (click)="onEdit(record)">Edit</button>
+            <!-- <button type="button" class="btn btn-primary btn-sm ms-1" (click)="onDelete(record)">Delete</button> -->
+  
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  

@@ -1,0 +1,122 @@
+<div class="container-fluid py-2">
+  <div class="card shadow-sm border-0">
+    <!-- Header with Filters -->
+    <div class="card-header bg-white border-bottom py-2">
+      <div class="row g-2 align-items-center">
+        <!-- Search Field -->
+        <div [class]="isAdmin ? 'col-md-3' : 'col-md-5'">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-primary text-white border-end-0">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control border-primary" 
+                   placeholder="Search Product or Batch..." 
+                   [(ngModel)]="searchTerm" (input)="onSearchChange()">
+          </div>
+        </div>
+        
+        <!-- Admin User Selector -->
+        <div class="col-md-2" *ngIf="isAdmin">
+          <select class="form-select form-select-sm border-primary" 
+                  [(ngModel)]="selectedUserId" (change)="loadData()">
+            <option value="">My Inventory (Self)</option>
+            <option *ngFor="let user of users" [value]="user._id">
+              {{ user.name || user.username }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-2" *ngIf="isAdmin">
+          <input type="date" class="form-control form-control-sm" 
+                 [(ngModel)]="startDate" (change)="loadData()">
+        </div>
+        <div class="col-md-2" *ngIf="isAdmin">
+          <input type="date" class="form-control form-control-sm" 
+                 [(ngModel)]="endDate" (change)="loadData()">
+        </div>
+
+        <div class="col text-end">
+          <button class="btn btn-success btn-sm px-3 fw-bold shadow-sm" (click)="downloadExcel()">
+            <i class="bi bi-file-earmark-excel"></i> Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Container WITH SCROLL EVENT -->
+    <div style="height: calc(100vh - 210px); overflow-y: auto;" (scroll)="onScroll($event)">
+      <table class="table table-hover align-middle mb-0 border">
+        <thead class="table-dark sticky-top">
+          <tr class="small text-nowrap">
+            <th class="ps-3" style="width: 30%;">Product Name</th>
+            <th>Batch Number</th>
+            <th class="text-center">Stock (Qty)</th>
+            <th>Unit Price</th>
+            <th>Sale Price</th>
+            <th>Total Value</th>
+            <th class="text-center">Pack Type</th>
+            <th> Stock BarCode </th>
+          </tr>
+        </thead>
+        <tbody class="small">
+          
+          <!-- Loading State -->
+          <tr *ngIf="isLoading">
+            <td colspan="7" class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
+              <div class="mt-2 fw-bold text-primary">Loading...</div>
+            </td>
+          </tr>
+
+          <!-- Data Rows -->
+          <ng-container *ngIf="!isLoading">
+            <tr *ngFor="let item of displayedInventory">
+              <td class="ps-3">
+                <div class="fw-bold text-primary ">{{ item.productName }}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ item.ProductsNameurdu }}</div>
+              </td>
+              <td><code class="text-dark">{{ item.batchNumber }}</code></td>
+              <td class="text-center fw-bold">
+                <span [ngClass]="item.totalInventory <= 5 ? 'text-danger' : 'text-dark'">
+                  {{ item.totalInventory }}
+                </span>
+              </td>
+              <td>{{ item.unitPrice | number:'1.0-2' }}</td>
+              <td class="text-success fw-bold">{{ item.salePrice | number:'1.0-2' }}</td>
+              <!-- <td class="fw-bold text-info">{{ item.totalPrice | number:'1.0-2' }}</td> -->
+              <td class="fw-bold text-info">{{ (item.totalInventory * item.unitPrice) | number:'1.0-2' }}</td>
+              <td class="text-center">
+                <span class="badge bg-light text-dark border rounded-pill px-3">
+                  {{ item.packType }}
+                </span>
+              </td>
+              <td class="text-center">
+                  {{ item.stockBarCode }}
+              </td>
+            </tr>
+          </ng-container>
+
+          <!-- Empty State -->
+          <tr *ngIf="!isLoading && displayedInventory.length === 0">
+            <td colspan="7" class="text-center py-5 text-muted">
+              Inventory mein koi item nahi mila.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer Summary Totals -->
+    <div class="card-footer bg-dark text-white py-2 px-3 small">
+      <div class="row align-items-center">
+        <div class="col-md-3">
+          Records: <b class="text-info">{{ inventoryItems.length }}</b>
+        </div>
+        <div class="col-md-9 text-md-end" *ngIf="isAdmin">
+          <span class="me-4 text-uppercase">Total Stock: <b class="text-warning fs-6">{{ totalStockSum }}</b></span>
+          <span class="text-uppercase">Total Inventory Value: <b class="text-success fs-6">{{ totalValueSum | number:'1.0-2' }}</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

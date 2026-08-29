@@ -1,0 +1,6 @@
+<div class="card-section mb-3" *ngIf="hasVisibleFields">
+    <h6 *ngIf="title" class="section-title text-muted mb-2">{{ title }}</h6>
+    <div class="row g-2">
+      <ng-content></ng-content>
+    </div>
+  </div>

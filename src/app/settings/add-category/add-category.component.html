@@ -1,0 +1,124 @@
+<!-- add-category.component.html -->
+
+<!-- <div class=""> 
+  <button type="submit" class="btn btn-primary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#exampleModal1">
+    <i class="bi bi-plus-lg"></i>  Category 
+  </button>
+</div> -->
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h4 class="fw-blod text-center">{{message}}</h4>
+    </div>
+    
+  </div>
+  <hr>
+  
+  
+  
+  <div class="container mt-2">
+      <!-- <h5 class="fw-blod">{{message}}</h5> -->
+        <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+  
+        
+          <div class="mb-3">
+            <input type="text" class="form-control shadow-sm" id="name" formControlName="name"
+              placeholder="Enter new category">
+          </div>
+          <div class="mb-3">
+            <div formArrayName="subcategories">
+              <div *ngFor="let subcategories of categoryForm.get('subcategories')['controls']; let i = index" class="mb-2">
+                <div class="input-group">
+                  <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="subcategories">
+                  <button type="button" class="btn btn-outline-secondary" (click)="removesubcategories(i)">x</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm mt-2" (click)="addsubcategories()">+subcategories</button>
+          </div>
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-sm shadow mb-2">Submit</button>
+          </div>
+        </form>
+      </div>
+    <!-- ................................................................................................ -->
+  
+  
+    <!-- <div class="container mt-4">
+      <h5 class="fw-bold">{{message}}</h5>
+      <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+  
+          <div class="mb-3">
+              <input type="text" class="form-control shadow-sm" id="name" formControlName="name"
+                     placeholder="Enter new category">
+          </div>
+          <div class="mb-3">
+              <div formArrayName="subcategories">
+                  <div *ngFor="let subcategories of categoryForm.get('subcategories')['controls']; let i = index"
+                       class="mb-2">
+                      <div class="input-group">
+                          <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="subcategories">
+                          <button type="button" class="btn btn-outline-secondary" (click)="removesubcategories(i)">x</button>
+                      </div>
+                  </div>
+              </div>
+              <div class="input-group">
+                  <input type="text" class="form-control shadow-sm" formControlName="0" placeholder="subcategories">
+                  <button type="button" class="btn btn-outline-secondary" (click)="removesubcategories(0)">x</button>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm mt-2" (click)="addsubcategories()">+subcategories</button>
+          </div>
+          <div class="text-end">
+              <button type="submit" class="btn btn-primary btn-sm shadow mb-2">Submit</button>
+          </div>
+      </form>
+  </div> -->
+  
+  
+  
+  
+  <!-- .................................................... -->
+  
+  
+  
+  
+  
+  
+  <!-- <div class="container mt-4">
+    <h5 class="fw-bold">{{ message }}</h5>
+    <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+  
+        <div class="mb-3">
+            <input type="text" class="form-control shadow-sm" id="name" formControlName="name"
+                   placeholder="Enter new category" required>
+            <div *ngIf="categoryForm.get('name').invalid && categoryForm.get('name').touched" class="text-danger">
+                Category name is required
+            </div>
+        </div>
+        <div class="mb-3">
+            <div formArrayName="subcategories">
+                <div *ngFor="let subcategory of categoryForm.get('subcategories')['controls']; let i = index"
+                     class="mb-2">
+                    <div class="input-group">
+                        <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="Subcategory {{ i + 1 }}" required>
+                        <div *ngIf="categoryForm.get('subcategories').get(i.toString()).invalid && categoryForm.get('subcategories').get(i.toString()).touched" class="text-danger">
+                            Subcategory {{ i + 1 }} is required
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary" (click)="removesubcategories(i)">x</button>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm mt-2" (click)="addsubcategories()">+ Subcategory</button>
+        </div>
+        <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-sm shadow mb-2">Submit</button>
+        </div>
+    </form>
+  </div> -->
+  
+  
+  
+  
+  
+  
+  

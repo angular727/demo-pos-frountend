@@ -1,0 +1,188 @@
+
+
+
+
+
+
+<div class="container">
+    <div class="mb-3 col-md-3">
+      <label class="form-check-label" for="invoiceID">Search By Invoie No</label>
+      <ng-select
+      id="invoiceID"
+      [items]="options"
+        (change)="onInvoiceSelect($event)"
+        bindLabel="orderNo"
+        [(ngModel)]="invoiceSearched"
+      
+        placeholder="Search by ID"
+        (search)="onSearch($event, true)"
+        
+        required
+      >
+      </ng-select>
+    </div>
+  
+  
+  
+  <ng-container *ngIf="invoiceSearched?.saleReturn; else noReturn"> 
+    <div class="container shadow  mb-3  px-5 py-3">
+      <h3>can't return to this invoice, only allow one time return</h3>
+      </div>
+  </ng-container>
+  
+  <ng-template #noReturn>
+    <div  class="container shadow  mb-3  px-2 py-3">
+      <form [formGroup]="productForm">
+      
+      
+        <!-- formGroupName="customerInfo" -->
+          <div  class="mt-1 bgColocusomer p-3">
+      
+            <div class="row">
+          
+               <!-- walking customer -->
+              <div class="col-6">
+                <div class="row">
+                
+                <div class="mb-3 col-md-6" *ngIf="invoiceSearched?.walkingCustomer; else noWCustomer">
+                   Walking Customer Name: {{invoiceSearched?.wCustomerName}}
+                </div>
+                <ng-template #noWCustomer>
+                 Customer Name:  {{invoiceSearched?.customerRef?.name}}
+                </ng-template>
+  
+            </div>
+          </div>
+            </div>
+            </div>
+        <hr class="mx-5 my-4">
+        <div formArrayName="saleDetail" class="p-3 bgColorProduct">
+          <div *ngFor="let product of saleDetail.controls; let i = index" [formGroupName]="i"  class="row">
+        
+        
+              <div class="mb-3 col-md-3">
+                <label class="form-check-label" for="productName"> product Name</label>
+                <input type="text" formControlName="productName" id="productName" readonly class="form-control" placeholder="product Name">
+              </div>
+              <!-- <div class="mb-3 col-md-3">
+                <label class="form-check-label" for="productId"> productId</label>
+                <input type="text" formControlName="productId" id="productId" readonly class="form-control" placeholder="productId">
+              </div> -->
+             
+  
+  
+            <div class="mb-3 col-md-3">
+              <label class="form-check-label" for="saleQuantity"> Sold Quantity</label>
+              <input type="number" formControlName="saleQuantity" id="saleQuantity" readonly class="form-control" placeholder="saleQuantity">
+            </div>
+           
+            
+            <div class="mb-3 col-md-3">
+              <label class="form-check-label" for="salePrice">Price</label>
+              <input type="number" formControlName="salePrice" class="form-control disabled" readonly id="salePrice" placeholder="salePrice">
+            </div>
+            <div class="mb-3 col-md-3">
+              <label class="form-check-label" for="saleDiscount">Discount %</label>
+              <input type="number" formControlName="saleDiscount" class="form-control disabled" readonly id="saleDiscount" placeholder="saleDiscount">
+            </div>
+            <div class="mb-3 col-md-3">
+              <label class="form-check-label" for="totalPrice">Total price</label>
+              <input type="number" formControlName="totalPrice" class="form-control"  placeholder="Total Price" readonly>
+            </div>
+            <div class="row">
+              <div class="mb-3 col-md-4" >
+                <label class="form-check-label" for="returnQuantity"> Return Quantity</label>
+                <input type="number" formControlName="returnQuantity" id="returnQuantity" class="form-control" placeholder="Return Quantity">
+                <div *ngIf="product.get('returnQuantity').hasError('exceedSaleQuantity')" class="text-danger">
+                  Return quantity cannot exceed sale quantity.
+              </div>
+              </div>
+              <div class="mb-3 col-md-4">
+                <label class="form-check-label" for="remainingQuantity"> remaining Quanity</label>
+                <input type="number" formControlName="remainingQuantity" readonly id="remainingQuantity" class="form-control" placeholder="Remaining Quantity">
+              </div>
+            <div class="mb-3 col-md-4">
+              <label class="form-check-label" for="returnPrice">Total Return price</label>
+              <input type="number" formControlName="returnPrice" id="returnPrice" class="form-control"  placeholder="Total Return price" readonly>
+            </div>
+          </div>
+          <hr class="mx-5 my-4">
+          </div>
+          
+        </div>
+  
+      
+      <hr class="mx-5 my-4">
+       
+      </form>
+      </div>
+    </ng-template>
+  <!-- sale details -->
+  
+  
+  
+  
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="card shadow col-md-7 bgColorSummary">
+        <div class="card-body">
+          <h5 class="card-title">Return Summary</h5>
+          <ul class="list-group">
+            <!-- <li class="list-group-item d-flex justify-content-between align-items-center">
+              Subtotal
+              <span class="badge badge-primary badge-pill text-black">{{ productForm.get('subTotal').value }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              Total Discount
+              <span class="badge badge-primary badge-pill text-black">{{ productForm.get('totalDiscount').value }}</span>
+            </li>
+  
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              Total Price
+              <span class="badge badge-primary badge-pill text-black">{{ productForm.get('totalAfterDiscount').value }}</span>
+            </li> -->
+            
+          
+       
+          
+            
+           
+           
+           
+  <!--          
+             <li class="list-group-item d-flex justify-content-between align-items-center">
+              GrandTotal
+              <span class="badge badge-primary badge-pill text-black">{{ this.productForm.get('grandTotal').value }}</span>
+            </li> -->
+            <li *ngIf="this.productForm.get('totalReturnQuantity').value" class="list-group-item d-flex justify-content-between align-items-center">
+              total Return Quantity
+              <span class="badge badge-primary badge-pill text-black">{{ this.productForm.get('totalReturnQuantity').value }}</span>
+            </li>
+            <li *ngIf="this.productForm.get('totalReturnAmount').value" class="list-group-item d-flex justify-content-between align-items-center">
+              Total Return Amount
+              <span class="badge badge-primary badge-pill text-black">{{ this.productForm.get('totalReturnAmount').value }}</span>
+            </li>
+           
+        
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- <app-cart></app-cart> -->
+  
+  
+  
+  <div class="row mb-2">
+    <div class="text-end">
+        <app-button [buttonText]="'Return Invoice'" [disabledBtn]="!productForm.valid || !this.productForm.get('totalReturnQuantity').value"   (buttonClick)="onBtnClick()"></app-button>
+        <!-- <button routerLink="/sale/invoice">invoice</button> -->
+    </div>
+  </div>
+  </div>
+  
+  
+  <!-- ........................................................... -->
+  
+  
+  

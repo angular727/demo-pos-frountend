@@ -1,0 +1,317 @@
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="card mb-4 shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <div class="row align-items-center">
+          <div class="col">
+            <h3 class="mb-0">Purchase Details</h3>
+          </div>
+          <div class="col text-end">
+            <h5 class="mb-0">Invoice #: {{purchaseDetails.invoiceNo}}</h5>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-body">
+        <!-- Basic Information -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <p class="mb-1 text-muted">Purchase Date</p>
+            <p class="fw-bold">{{formatDate(purchaseDetails.purchaseDate)}}</p>
+          </div>
+          <div class="col-md-3">
+            <p class="mb-1 text-muted">Supplier </p>
+            <p class="fw-bold">{{purchaseDetails.supplierRef.name}}</p>
+          </div>
+           <div class="col-md-3">
+            <p class="mb-1 text-muted">Total Products</p>
+            <p class="fw-bold">{{purchaseDetails.itemDetails.length}}</p>
+          </div>
+          <div class="col-md-3">
+            <p class="mb-1 text-muted">Sub Total</p>
+            <p class="fw-bold">{{purchaseDetails.subTotal}}</p>
+          </div>
+           
+            <div class="col-md-3">
+            <p class="mb-1 text-muted">Total Discount</p>
+            <p class="fw-bold">{{purchaseDetails.totalDiscount}}</p>
+          </div>
+           <div class="col-md-3">
+            <p class="mb-1 text-muted">Extra Discount</p>
+            <p class="fw-bold">{{purchaseDetails.extraDiscount}}</p>
+          </div>
+          <div class="col-md-3">
+            <p class="mb-1 text-muted">After Discount</p>
+            <p class="fw-bold">{{purchaseDetails.totalAfterDiscount}}</p>
+         </div>
+          <div class="col-md-3">
+            <p class="mb-1 text-muted">Amount Paid</p>
+            <p class="fw-bold">{{purchaseDetails.paidAmount}}</p>
+         </div>
+          <div class="col-md-3">
+            <p class="mb-1 text-muted">Remaining Amount</p>
+            <p class="fw-bold">{{purchaseDetails.remainingAmount}}</p>
+         </div>
+          <div class="col-md-3">
+            <p class="mb-1 text-muted">Payment Method</p>
+            <p class="fw-bold">{{purchaseDetails.paymentMethod.accountTitle}}</p>
+          </div>
+   `       <div class="col-md-3">
+            <p class="mb-1 text-muted">Payment Made By</p>
+            <p class="fw-bold">{{purchaseDetails.paymentMadeBy || 'N/A'}}</p>
+          </div>
+        </div>
+  
+        <!-- Items Details -->
+        <h5 class="border-bottom pb-2 mb-3">Purchased Items</h5>
+       <div class="table-responsive mb-4">
+  <table class="table table-striped table-hover">
+    <thead class="table-light">
+      <tr>
+        <th></th> <!-- Expander -->
+        <th>Product</th>
+        <th>Unit Price</th>
+        <th>Total Units</th>
+        <th>Total Price</th>
+        <th>Sale Discount</th>
+        <th>Net Price</th>
+        <th>Expiry Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let item of purchaseDetails.itemDetails; let i = index">
+        <!-- Main Row -->
+        <tr class="clickable-row" (click)="toggleExpand(i)" style="cursor: pointer;">
+          <td>
+            <i class="bi" [class.bi-chevron-down]="!expandedRows[i]" [class.bi-chevron-up]="expandedRows[i]"></i>
+          </td>
+         <td class="position-relative">
+          <span 
+            class="d-inline-block text-truncate" 
+            style="max-width: 250px;" 
+            [title]="item.productRef.name">
+            {{item.productRef.name}}
+          </span>
+        </td>
+          <td>{{formatCurrency(item.unitPrice)}}</td>
+          <td>{{item.totalUnits}}</td>
+          <td>{{formatCurrency(item.totalPrice)}}</td>
+          <td>{{formatCurrency(item.saleDiscount)}}</td>
+          <td>{{formatCurrency(item.totalPrice - item.saleDiscount)}}</td>
+          <td>{{formatDate(item.expiryDate) || 'N/A'}}</td>
+        </tr>
+
+        <!-- Expanded Details Row -->
+        <tr *ngIf="expandedRows[i]">
+          <td colspan="8" class="p-0">
+            <div class="bg-light border-start border-primary border-4">
+              <div class="p-4">
+                <div class="row g-4">
+                  <div class="col-md-4">
+                    <small class="text-muted">Product ID</small>
+                    <p class="mb-1">{{item.productRef.productId || '—'}}</p>
+                  </div>
+                    <div class="col-md-4">
+                    <small class="text-muted">Barcode </small>
+                    <p class="mb-1">{{item.productRef.barcode || '—'}}</p>
+                  </div>
+                   <div class="col-md-4">
+                    <small class="text-muted">Batch No.</small>
+                    <p class="mb-1">{{item.batchNumber || '—'}}</p>
+                  </div>
+                  <div class="col-md-4">
+                    <small class="text-muted">Category</small>
+                    <p class="mb-1">{{item.productRef.categoryName || '—'}}</p>
+                  </div>
+                  <div class="col-md-4">
+                    <small class="text-muted">Pack Type/unit</small>
+                    <p class="mb-1">{{item.packType || '—'}} {{item.unit || '—'}}</p>
+                  </div>
+                   <div class="col-md-4">
+                    <small class="text-muted">Unit Per Pack</small>
+                    <p class="mb-1">{{item.unitPerpack || '—'}}</p>
+                  </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Pack Quantity</small>
+                    <p class="mb-1">{{item.packQuantity || '—'}}</p>
+                 </div>
+               
+                   
+                  <div class="col-md-4">
+                    <small class="text-muted">Total Unit</small>
+                    <p class="mb-1">{{item.totalUnits || '—'}}</p>
+                  </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Unit Price</small>
+                    <p class="mb-1">{{item.unitPrice || '—'}}</p>
+                  </div>
+                  <div class="col-md-4">
+                    <small class="text-muted">Discount</small>
+                    <p class="mb-1">{{item.discount || '—'}}</p>
+                  </div>
+                   <div class="col-md-4">
+                    <small class="text-muted">Total Price</small>
+                    <p class="mb-1">{{item.totalPrice || '—'}}</p>
+                  </div>
+                  <div class="col-md-4">
+                    <small class="text-muted">Sale Price </small>
+                    <p class="mb-1 text-success fw-bold">{{formatCurrency(item.salePrice)}}</p>
+                  </div>
+
+                  <div class="col-md-4">
+                    <small class="text-muted">Sale Discopunt </small>
+                    <p class="mb-1 text-success fw-bold">{{formatCurrency(item.saleDiscount)}}</p>
+                  </div>
+                 
+                  <div class="col-md-8">
+                    <small class="text-muted">Description</small>
+                    <p class="mb-1">{{item.description || 'No description available'}}</p>
+                  </div>
+                 
+                </div>
+
+                <!-- Location Breakdown (if exists) -->
+                <!-- <div class="mt-4" *ngIf="item.locations && item.locations.length">
+                  <h6 class="text-primary">Stock Allocated To Locations</h6>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                      <thead>
+                        <tr>
+                          <th>Location</th>
+                          <th>Quantity</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let loc of item.locations">
+                          <td>{{loc.name}}</td>
+                          <td>{{loc.quantity}}</td>
+                        </tr>
+                        <tr class="table-info">
+                          <td><strong>Total</strong></td>
+                          <td><strong>{{getLocationTotal(item.locations)}}</strong></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div> -->
+              </div>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+</div>
+  
+        <!-- Location Details -->
+        <!-- <div *ngFor="let item of purchaseDetails.itemDetails" class="mb-4">
+          <div class="card">
+            <div class="card-header bg-light">
+              <h6 class="mb-0">Locations for {{item.productRef.name}}</h6>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Location</th>
+                      <th>Quantity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let location of item.locations">
+                      <td>{{location.name}}</td>
+                      <td>{{location.quantity}}</td>
+                    </tr>
+                    <tr class="table-info">
+                      <td><strong>Total</strong></td>
+                      <td><strong>{{getLocationTotal(item.locations)}}</strong></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div> -->
+  
+        <!-- Financial Summary -->
+        <div class="card shadow-sm mt-4">
+          <div class="card-header bg-light">
+            <h5 class="mb-0">Financial Summary</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="table-responsive">
+                  <table class="table table-borderless">
+                    <tbody>
+                      <tr>
+                        <td>Sub Total:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.subTotal)}}</td>
+                      </tr>
+                      <tr>
+                        <td>Total Discount:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.totalDiscount)}}</td>
+                      </tr>
+                      <tr *ngIf="purchaseDetails.deliveryChargesIncluded">
+                        <td>Delivery Charges:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.deliveryCharges)}}</td>
+                      </tr>
+                      <tr>
+                        <td>Extra Discount:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.extraDiscount)}}</td>
+                      </tr>
+                      <tr class="table-active fw-bold">
+                        <td>Total After Discount:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.totalAfterDiscount)}}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="table-responsive">
+                  <table class="table table-borderless">
+                    <tbody>
+                      <tr>
+                        <td>Total Payable:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.totalPayable)}}</td>
+                      </tr>
+                      <tr>
+                        <td>Paid Amount:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.paidAmount)}}</td>
+                      </tr>
+                      <tr class="table-warning">
+                        <td>Remaining Amount:</td>
+                        <td class="text-end">{{formatCurrency(purchaseDetails.remainingAmount)}}</td>
+                      </tr>
+                      <!-- <tr>
+                        <td>Balance Summary:</td>
+                        <td class="text-end">{{purchaseDetails.balanceSummary}}</td>
+                      </tr> -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Additional Information -->
+        <div class="mt-4">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="alert alert-info" *ngIf="purchaseDetails.walkingCustomer">
+                <i class="bi bi-info-circle me-2"></i>Walking Customer Purchase
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="alert alert-success" *ngIf="purchaseDetails.updateLedger">
+                <i class="bi bi-check-circle me-2"></i>Ledger Updated
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

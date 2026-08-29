@@ -1,0 +1,743 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,300;1,400&display=swap');
+
+
+
+@import '~bootstrap/scss/bootstrap';
+
+@import "~bootstrap-icons/font/bootstrap-icons.css";
+
+@import "~@ng-select/ng-select/themes/default.theme.css";
+
+// font
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500&family=Raleway:ital,wght@0,300;1,400&display=swap');
+
+
+*{
+
+vertical-align:baseline;
+letter-spacing:normal;
+
+
+font-weight:400;
+font-style:normal;
+font-variant:normal;
+font-kerning:auto;
+font-size: 16px;
+font-stretch:100%;
+
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600&display=swap');
+
+
+
+.bi-asterisk{
+  font-size: 9px;
+}
+
+
+@font-face {
+  font-family: 'MyUrduFont'; 
+  src: url('assets/fonts/jameel-noori.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+
+
+/* یہ کلاس ہم صرف وہاں استعمال کریں گے جہاں فونٹ فیملی چاہیے */
+.global-urdu-font {
+  font-family: 'JameelNoori', 'Noto Nastaliq Urdu', serif !important;
+}
+.urdu-text, 
+.urdu-text *,   
+span.urdu-text {   
+  font-family: 'MyUrduFont', serif !important; 
+  
+  font-size: 18px !important;   
+
+  font-weight: normal !important; 
+  direction: rtl !important;
+  text-align: right;
+  display: inline-block;
+  padding: 2px 5px;
+}
+   
+.offcanvas{
+  max-width: 15rem;
+}
+
+:root {
+--scrollbar-color: gray;
+--loader-color:#253269;
+}
+
+
+
+::-webkit-scrollbar {
+width: 8px;
+
+
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+box-shadow: inset 0 0 5px rgb(40, 58, 75);
+border-radius: 8px;
+height: 20px;
+
+}
+
+// /* Handle */
+::-webkit-scrollbar-thumb {
+background:var(--scrollbar-color);;
+border-radius: 8px;
+
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+background:var(--scrollbar-color);
+}
+
+
+.container {
+scrollbar-color:var(--scrollbar-color);;
+}
+.nav{
+  font-family:'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"';
+}
+
+
+
+main{
+  min-height: 94vh;
+  width: 100%;
+}
+
+body {
+  overflow: auto;
+  background-color: #fff3cd7d;
+
+}
+input{
+  border: 1px solid var(--bs-gray);
+}
+.list-of-complaints{
+font-size:16px;
+}
+
+.container-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 80vh;
+  overflow: auto;
+  animation-delay: 1s;
+}
+
+.item-1 {
+  width: 20px;
+  height: 20px;
+  background: var(--loader-color);
+  border-radius: 50%;
+  background-color:  var(--loader-color);
+  margin: 7px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+@keyframes scale {
+  0% {
+    transform: scale(1);
+  }
+  50%,
+    75% {
+    transform: scale(2.5);
+  }
+  78%, 100% {
+    opacity: 0;
+  }
+}
+.item-1:before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--loader-color);;
+  opacity: 0.7;
+  animation: scale 2s infinite cubic-bezier(0, 0, 0.49, 1.02);
+  animation-delay: 200ms;
+  transition: 0.5s all ease;
+  transform: scale(1);
+}
+
+.item-2 {
+  width: 20px;
+  height: 20px;
+  background:var(--loader-color);
+  border-radius: 50%;
+  background-color:  var(--loader-color);
+  margin: 7px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+@keyframes scale {
+  0% {
+    transform: scale(1);
+  }
+  50%,
+    75% {
+    transform: scale(2.5);
+  }
+  78%, 100% {
+    opacity: 0;
+  }
+}
+.item-2:before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--loader-color);
+  opacity: 0.7;
+  animation: scale 2s infinite cubic-bezier(0, 0, 0.49, 1.02);
+  animation-delay: 400ms;
+  transition: 0.5s all ease;
+  transform: scale(1);
+}
+
+.item-3 {
+  width: 20px;
+  height: 20px;
+  background: var(--loader-color);
+  border-radius: 50%;
+  background-color:var(--loader-color);
+  margin: 7px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+@keyframes scale {
+  0% {
+    transform: scale(1);
+  }
+  50%,
+    75% {
+    transform: scale(2.5);
+  }
+  78%, 100% {
+    opacity: 0;
+  }
+}
+.item-3:before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color:var(--loader-color);
+  opacity: 0.7;
+  animation: scale 2s infinite cubic-bezier(0, 0, 0.49, 1.02);
+  animation-delay: 600ms;
+  transition: 0.5s all ease;
+  transform: scale(1);
+}
+
+.item-4 {
+  width: 20px;
+  height: 20px;
+  background: var(--loader-color);
+  border-radius: 50%;
+  background-color:var(--loader-color);
+  margin: 7px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.nav-tabs {
+  font-family:'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"';
+  background-color: #696565;
+}
+
+@keyframes scale {
+  0% {
+    transform: scale(1);
+  }
+  50%,
+    75% {
+    transform: scale(2.5);
+  }
+  78%, 100% {
+    opacity: 0;
+  }
+}
+.item-4:before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--loader-color);
+  opacity: 0.7;
+  animation: scale 2s infinite cubic-bezier(0, 0, 0.49, 1.02);
+  animation-delay: 800ms;
+  transition: 0.5s all ease;
+  transform: scale(1);
+}
+
+.item-5 {
+  width: 20px;
+  height: 20px;
+  background: var(--loader-color);
+  border-radius: 50%;
+  background-color: var(--loader-color);
+  margin: 7px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+@keyframes scale {
+  0% {
+    transform: scale(1);
+  }
+  50%,
+    75% {
+    transform: scale(2.5);
+  }
+  78%, 100% {
+    opacity: 0;
+  }
+}
+.item-5:before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--loader-color);
+  opacity: 0.7;
+  animation: scale 2s infinite cubic-bezier(0, 0, 0.49, 1.02);
+  animation-delay: 1000ms;
+  transition: 0.5s all ease;
+  transform: scale(1);
+}
+.container-height{
+  height: 33vh;
+}
+
+// on active
+a.nav-link.on-active {
+  color: var(--bs-black);
+    background-color: #FF9800 !important;
+// color: var(--bs-white);
+// background-color: var(--bs-danger) !important;
+}
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link{
+  color: black;
+}
+// loader
+.skeleton-row {
+background-color: #fff3e1;
+}
+
+.skeleton-cell {
+width: 100%;
+height: 16px;
+background-color: #e6e6e6;
+animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+0% {
+  opacity: 0.5;
+}
+50% {
+  opacity: 1;
+}
+100% {
+  opacity: 0.5;
+}
+}  
+//search loader
+.search-loader {
+border: 16px solid #f3f3f3;
+border-radius: 50%;
+border-top: 16px solid #175279;
+width: 50px;
+height: 50px;
+-webkit-animation: spin 2s linear infinite; /* Safari */
+animation: spin 2s linear infinite;
+}
+
+/* Safari */
+@-webkit-keyframes spin {
+0% { -webkit-transform: rotate(0deg); }
+100% { -webkit-transform: rotate(360deg); }
+}
+
+@keyframes spin {
+0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+caption{
+width: 500px;
+}
+
+
+// ng select
+.ng-select .ng-arrow-wrapper {
+display: none;
+}
+
+
+.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-input{
+  padding-right: 3px;
+  padding-left: 3px;
+}
+.ng-select .ng-select-container .ng-value-container{
+  padding-left:4px;
+}
+.ng-select .ng-select-container{
+  min-height: 32px;
+}
+.ng-select.ng-select-single .ng-select-container{
+  height: 32px;
+}
+.text-overflow{
+  overflow: auto;
+  text-overflow:unset;
+}
+//gloabal sidebar styles
+  
+.navbar-light{
+  background-color: #306bf4;
+  background: linear-gradient(to top, #4d51a7 , #747aff);
+}
+.nav-link{
+  cursor: pointer;
+  color: white;
+}
+.nav-link:hover{
+  color:#e9ecef;
+}
+.row-height{
+  height: 100vh;
+}
+.menu-container{
+height: 90vh;
+overflow: auto;
+}
+.sidebar-image{
+
+position: relative;
+display: inline-block;
+background-size: cover ;
+background-position: center center;
+}
+.margin-left{
+  margin-left: 10px;
+  
+}
+
+
+.offcanvas-bg {
+  background-color: #1859f0;
+  z-index: 1;
+height: 100%;
+width: 100%;
+display: block;
+top: 0;
+left: 0;
+background-size: cover;
+background-position: center center;
+}
+.text-opacity{
+  color: white;
+  opacity: 1;
+}
+.nav-tabs{
+  color: white;
+}
+.btn:hover{
+  background-color: #3F51B5;
+}
+// .btn,b{
+//   color: white;
+// }
+.card{
+background-color: #e6e6e6;
+border: none;
+}
+.pointer {
+cursor: pointer;
+}
+
+#sidebar-nav {
+width: 160px;
+}
+.collapse,.list-group-item {
+&:not(.show) {
+  display: inline-block;
+  width: 100px;
+}
+}
+
+.collapse-horizontal{
+display: inline-block;
+width: 200px;
+}
+
+
+
+.px-sm-2 {
+
+transition:all 700ms;
+}
+.nav-pills .nav-link {
+background: 0 0;
+border: 0;
+border-radius: var(--bs-nav-pills-border-radius);
+margin-left: -16px;
+}
+
+.menu-short{
+  width: 50px;
+  transition: 0.5s;
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  background-color:var(--loader-color);
+  z-index: 100;
+}
+.menu-short .nav-pills li a{
+padding: 9px 14px;
+}
+
+
+
+//new approach
+.app-container {
+width: 100%;
+// max-width: 500px;
+margin: 0 auto;
+}
+.height-adjust{
+min-height: 100vh;
+}
+.animated-div{
+animation-name: example;
+animation-duration: 1s;
+}
+@keyframes example {
+from {background-color: red;}
+to {background-color: yellow;}
+}
+.sidebar {
+width: 214px;
+transition: 0.5s;
+position: fixed;
+top: 0px;
+left: 0px;
+background-color: var(--loader-color);
+z-index: 100;
+}
+
+.content {
+margin-left: 200px;
+transition: 0.5s;
+// margin-top: 69px;
+}
+.content-short{
+transition: 0.5s;
+margin-left: 50px;
+// margin-top: 69px;
+
+}
+@media (max-width: 500px) {
+.sidebar {
+  width: 100%;
+  position: relative;
+}
+
+.content {
+  margin-left: 0;
+}
+}
+.table-inside-btn{
+  color:white !important;
+  
+   }
+   .dropdown-item{
+    color:whitesmoke;
+   }
+
+
+
+  .cciColor .ng-star-inserted{
+    background-color:rgb(235 167 173 / 26%)
+    
+  }
+  .nccColor .ng-star-inserted{
+    background-color:rgb(158 197 254 / 39%)
+    
+  }
+
+
+.context-menu {
+  position: fixed;
+  background-color: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  display: none;
+}
+
+.context-menu ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.context-menu ul li {
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.context-menu ul li:hover {
+  background-color: #f0f0f0;
+}
+
+
+.btn.btn-outline-secondary.bi.bi-calendar3 {
+background-color: #2a2222;
+}
+
+
+
+.highlighted {
+  background-color: #e0e0e0; 
+}
+
+.table-container {
+  position: relative;
+  height: 80vh; 
+  overflow: unset;
+  width: 100%;
+}
+
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: #800000; /* Adjust color as needed */
+}
+
+.sticky-search-header {
+  position: sticky;
+  top: 38px; 
+  z-index: 2;
+  background-color: #f8f9fa; /* Adjust color as needed */
+}
+
+.viewport {
+  height: calc(100% - 76px); /* Subtract the height of both header rows */
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+th, td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 768px) {
+  .table-container {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 800px; 
+  }
+}
+
+
+
+
+
+
+.cdk-virtual-scroll-orientation-vertical .cdk-virtual-scroll-content-wrapper{
+  padding-bottom: 24px !important;
+}
+
+
+
+.list-group-item:not(.show) {
+  display: inline-block;
+   width: 100%; 
+}
+
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+@media print {
+
+  body * {
+    visibility: hidden;
+  }
+
+  .sticker,
+  .sticker * {
+    visibility: visible;
+  }
+
+  .sticker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 60mm; /* adjust size */
+    padding: 5mm;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+}
+
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked {
+  background-color: #cfe7ff !important;
+}
+
+
+
+/* CSS mein yeh tabdili karein */
+@font-face {
+  font-family: 'JameelNoori'; 
+  src: url('assets/fonts/jameel-noori.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Global class for Urdu */
+.global-urdu-font {
+  font-family: 'JameelNoori', 'Noto Nastaliq Urdu', serif !important;
+}

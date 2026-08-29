@@ -1,0 +1,87 @@
+<div class="container-fluid mt-4">
+  <!-- Header & Search -->
+  <div class="row g-3 mb-3 align-items-center">
+    <div class="col-md-4">
+      <h3 class="text-primary fw-bold m-0 italic">Inventory Stock Report</h3>
+    </div>
+    <div class="col-md-5">
+      <div class="input-group shadow-sm border rounded-pill overflow-hidden">
+        <span class="input-group-text bg-white border-0"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control border-0" placeholder="Search product..." [(ngModel)]="searchTerm">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-success w-100 rounded-pill shadow-sm fw-bold" (click)="downloadExcel()" [disabled]="isLoading">
+        <i class="bi bi-file-earmark-excel me-1"></i> Excel ({{filteredList.length}})
+      </button>
+    </div>
+  </div>
+
+  <!-- Range Filter Controls -->
+  <div class="card border-0 bg-light shadow-sm mb-4">
+    <div class="card-body py-2">
+      <div class="row align-items-center g-2">
+        <div class="col-auto">
+          <span class="fw-bold text-muted small me-2 text-uppercase">Quick Filters:</span>
+          <div class="btn-group btn-group-sm">
+            <button class="btn" [ngClass]="currentStatus === 'zero' ? 'btn-danger' : 'btn-outline-danger'" (click)="applyStatusFilter('zero')">Zero Stock</button>
+            <button class="btn" [ngClass]="currentStatus === 'low' ? 'btn-warning' : 'btn-outline-warning'" (click)="applyStatusFilter('low')">Low Stock (1-10)</button>
+          </div>
+        </div>
+
+        <div class="col-auto ms-md-4 border-start ps-4">
+          <div class="d-flex align-items-center">
+            <span class="fw-bold text-muted small me-2 text-uppercase">Custom Range:</span>
+            <input type="number" class="form-control form-control-sm me-2" style="width: 80px;" placeholder="Min" [(ngModel)]="minStock">
+            <input type="number" class="form-control form-control-sm me-2" style="width: 80px;" placeholder="Max" [(ngModel)]="maxStock">
+            <button class="btn btn-sm btn-primary px-3" (click)="currentStatus = 'range'; getOutOfStockProducts()">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <div class="mt-2 fw-semibold">Loading data, please wait...</div>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!isLoading" class="table-responsive border rounded shadow-sm bg-white" style="max-height: 60vh;">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark sticky-top">
+        <tr>
+          <th class="py-3 px-3">ID</th>
+          <th class="py-3 text-end">Urdu Name</th>
+          <th class="py-3">English Name</th>
+          <th class="py-3">Barcode</th>
+          <th class="py-3 text-center">Stock</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of filteredList">
+          <td class="px-3 fw-bold">#{{ item.product?.productId }}</td>
+          <td class="text-end py-2" dir="rtl">
+            <span class="fs-5 text-dark fw-medium">{{ item.product?.ProductsNameurdu || '---' }}</span>
+          </td>
+          <td class="fw-semibold text-secondary">{{ item.productName }}</td>
+          <td><code>{{ item.product?.barcode || '---' }}</code></td>
+          <td class="text-center">
+            <span class="badge rounded-pill px-3 py-2" 
+                  [ngClass]="item.totalUnits <= 0 ? 'bg-danger' : 'bg-warning text-dark'">
+              {{ item.totalUnits }} Units
+            </span>
+          </td>
+        </tr>
+        
+        <tr *ngIf="filteredList.length === 0">
+          <td colspan="5" class="text-center py-5 text-muted">
+            <i class="bi bi-box-seam display-4"></i>
+            <p class="mt-2">No products found in this range.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

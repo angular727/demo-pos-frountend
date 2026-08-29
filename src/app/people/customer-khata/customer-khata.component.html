@@ -1,0 +1,128 @@
+<div class="container-fluid mt-3">
+
+  <!-- Header Row -->
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h4 class="fw-bold mb-0">Market Master Report</h4>
+
+    <div class="btn-group btn-group-sm">
+      <button class="btn" [ngClass]="activeFilter === 'today' ? 'btn-primary' : 'btn-outline-primary'"
+        (click)="setFilter('today')">Today</button>
+      <button class="btn" [ngClass]="activeFilter === 'week' ? 'btn-primary' : 'btn-outline-primary'"
+        (click)="setFilter('week')">This Week</button>
+      <button class="btn" [ngClass]="activeFilter === 'all' ? 'btn-primary' : 'btn-outline-primary'"
+        (click)="setFilter('all')">All Time</button>
+    </div>
+  </div>
+
+  <!-- Date Filter Row -->
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">Start Date</label>
+          <input type="date" class="form-control" [(ngModel)]="startDate">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">End Date</label>
+          <input type="date" class="form-control" [(ngModel)]="endDate">
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100" (click)="applyFilter()">Apply Filter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mb-3 g-3">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm" style="background-color:#22c1dc;">
+        <div class="card-body text-center text-white p-4">
+          <small class="text-uppercase fw-bold">Total Maal Dia (Debit)</small>
+          <h2 class="mb-0 fw-bold mt-1">{{formatNum(summary.totalDebit)}} PKR</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm bg-success">
+        <div class="card-body text-center text-white p-4">
+          <small class="text-uppercase fw-bold">Total Payments (Credit)</small>
+          <h2 class="mb-0 fw-bold mt-1">{{formatNum(summary.totalCredit)}} PKR</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm bg-dark">
+        <div class="card-body text-center text-white p-4">
+          <small class="text-uppercase fw-bold">Net Market Balance</small>
+          <h2 class="mb-0 fw-bold mt-1">{{formatNum(summary.netBalance)}} PKR</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction History -->
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white fw-bold">
+      Transaction History
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Salesman</th>
+            <th>Company</th>
+            <th>Description</th>
+            <th class="text-end">Debit (Maal)</th>
+            <th class="text-end">Credit (Cash)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="6" class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && transactions.length === 0">
+            <td colspan="6" class="text-center py-4 text-muted">
+              No transactions found for this period.
+            </td>
+          </tr>
+
+          <tr *ngFor="let t of transactions">
+            <td><small>{{t.date | date:'dd-MM-yyyy'}}</small></td>
+            <td class="fw-bold">{{t.salesman?.name || '---'}}</td>
+            <td>{{t.company?.name || '---'}}</td>
+            <td><small class="text-muted">{{t.description || '---'}}</small></td>
+            <td class="text-end text-danger fw-bold">{{formatNum(t.debit)}}</td>
+            <td class="text-end text-success fw-bold">{{formatNum(t.credit)}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer: Showing X of Y + Totals + Pagination -->
+    <div class="card-footer bg-dark text-white d-flex justify-content-between align-items-center py-3 flex-wrap gap-2">
+      <small>Showing {{transactions.length}} of {{totalItems}} entries</small>
+
+      <small class="fw-bold" *ngIf="transactions.length > 0">
+        Total Debit: <span class="text-danger">{{formatNum(summary.totalDebit)}}</span>
+        &nbsp;|&nbsp;
+        Total Credit: <span class="text-success">{{formatNum(summary.totalCredit)}}</span>
+        &nbsp;|&nbsp;
+        Net Balance: <span class="text-info">{{formatNum(summary.netBalance)}}</span>
+      </small>
+
+      <ngb-pagination *ngIf="totalItems > pageSize"
+        [(page)]="page"
+        [pageSize]="pageSize"
+        [collectionSize]="totalItems"
+        [maxSize]="3"
+        (pageChange)="onPageChange($event)">
+      </ngb-pagination>
+    </div>
+  </div>
+</div>

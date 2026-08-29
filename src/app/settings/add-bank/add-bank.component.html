@@ -1,0 +1,39 @@
+
+
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h4 class="fw-blod text-center">{{message}}</h4>
+    </div>
+    <hr>
+  </div>
+  
+  
+  
+  
+  <div class="container mt-2">
+      <!-- <h5 class="fw-blod">{{message}}</h5> -->
+        <form [formGroup]="bankForm" (ngSubmit)="onSubmit()">
+  
+        
+        
+          <div class="mb-3">
+            <div formArrayName="banks">
+              <div *ngFor="let banks of bankForm.get('banks')['controls']; let i = index" class="mb-2">
+                <div class="input-group">
+                  <input type="text" class="form-control shadow-sm" [formControlName]="i" placeholder="banks">
+                  <button type="button" class="btn btn-outline-secondary" (click)="removesubcategories(i)">x</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm mt-2" (click)="addUnit()">+banks</button>
+          </div>
+          <div class="text-end">
+            <button type="submit" class="btn btn-primary btn-sm shadow mb-2">Submit</button>
+          </div>
+        </form>
+      </div>
+      <!-- .................................................................................. -->
+  
+  
+  

@@ -1,0 +1,112 @@
+<div class="container-fluid p-0 bg-light vh-100 d-flex flex-column" style="overflow: hidden;">
+  
+  <!-- Main Top Header Slider Area (Z-index fixed to 10) -->
+  <div class="bg-white border-bottom shadow-sm p-2" style="z-index: 10;">
+    <div class="d-flex justify-content-between align-items-center px-3 mb-2">
+      <div class="d-flex align-items-center gap-2">
+        <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-calendar-check-fill me-2"></i>Sales Summary</h6>
+        <!-- Year Selection Dropdown -->
+        <select class="form-select form-select-sm border-0 bg-light fw-bold text-primary rounded-pill px-3" 
+                style="width: 100px;" [(ngModel)]="selectedYear" (change)="generateDays()">
+          <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+        </select>
+      </div>
+      <span class="badge bg-primary px-3 py-2">Total Days: {{ allDailyGroups.length }}</span>
+    </div>
+
+    <!-- Month Slider -->
+    <div class="d-flex flex-nowrap overflow-auto pb-2 px-2 gap-1">
+      <button *ngFor="let m of months; let i = index" 
+              (click)="selectMonth(i)"
+              [class]="selectedMonth === i ? 'btn btn-primary btn-sm rounded-pill px-3 shadow' : 'btn btn-light btn-sm rounded-pill px-3'"
+              style="white-space: nowrap;">
+        {{ m }}
+      </button>
+    </div>
+
+    <!-- Day Slider -->
+    <div class="d-flex flex-nowrap overflow-auto py-1 px-2 gap-2 border-top pt-2">
+      <div *ngFor="let d of daysInMonth" 
+           (click)="onDayClick(d.fullDate)"
+           [class]="selectedDate === d.fullDate ? 'bg-primary text-white shadow border border-primary' : 'bg-white border text-dark'"
+           class="rounded-3 text-center p-2" style="min-width: 55px; cursor: pointer; flex: 0 0 auto;">
+        <div class="small fw-bold text-uppercase" style="font-size: 9px; opacity: 0.8;">{{ d.dayName }}</div>
+        <div class="h5 mb-0 fw-bold">{{ d.dayNum }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scrollable Area -->
+  <div class="flex-grow-1 overflow-auto p-3 w-100" (scroll)="onScroll($event)">
+    
+    <div *ngIf="isLoading" class="text-center my-3">
+      <div class="spinner-border spinner-border-sm text-primary"></div>
+      <span class="ms-2 text-primary fw-bold small">SYNCING...</span>
+    </div>
+
+    <div *ngIf="allDailyGroups.length > 0">
+      <div *ngFor="let day of displayedSummary" class="card shadow-sm border-0 mb-3 rounded-3 overflow-hidden">
+        
+        <!-- STICKY DAY SUMMARY BAR (Z-index fixed to 5) -->
+        <div class="d-flex justify-content-between align-items-center p-2 px-3 bg-white border-start border-5 border-primary sticky-top" 
+             style="cursor: pointer; top: 0; z-index: 5;" 
+             (click)="toggleDate(day.date)">
+          
+          <div class="d-flex align-items-center">
+            <div class="bg-primary text-white rounded-2 text-center p-1 me-3 shadow-sm" style="min-width: 55px;">
+              <div class="h5 fw-bold mb-0 lh-1">{{ day.date | date:'dd' }}</div>
+              <div class="fw-bold" style="font-size: 10px; text-transform: uppercase;">{{ day.date | date:'MMM' }}</div>
+            </div>
+            <div>
+              <div class="fw-bold mb-0 text-dark small lh-1">{{ day.date | date:'EEEE' }}</div>
+              <div class="text-muted fw-bold" style="font-size: 10px;">Bills: {{ day.sales.length }}</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 gap-md-4 text-end">
+            <div>
+              <div class="text-muted fw-bold" style="font-size: 9px;">QTY</div>
+              <div class="fw-bold text-dark small">{{ day.totalQty }}</div>
+            </div>
+            <div>
+              <div class="text-muted fw-bold" style="font-size: 9px;">BILL</div>
+              <div class="fw-bold text-primary small">{{ day.totalBill | number:'1.0-0' }}</div>
+            </div>
+            <div class="d-none d-sm-block">
+              <div class="text-muted fw-bold" style="font-size: 9px;">PROFIT</div>
+              <div class="fw-bold text-success small">{{ day.totalProfit | number:'1.0-0' }}</div>
+            </div>
+            <i class="bi" [ngClass]="expandedDate === day.date ? 'bi-chevron-up text-danger' : 'bi-chevron-down text-primary'"></i>
+          </div>
+        </div>
+
+        <!-- DETAILS TABLE WITH STICKY HEADER (Z-index fixed to 4) -->
+        <div *ngIf="expandedDate === day.date" class="border-top bg-white">
+          <div class="table-responsive" style="overflow: visible;">
+            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 13px;">
+              <thead class="table-light sticky-top shadow-sm" style="top: 56px; z-index: 4;">
+                <tr class="text-muted text-uppercase fw-bold" style="font-size: 11px;">
+                  <th class="ps-3 py-2 bg-light">Inv #</th>
+                  <th class="bg-light">Customer</th>
+                  <th class="text-center bg-light">Qty</th>
+                  <th class="bg-light">Total</th>
+                  <th class="text-info bg-light">Profit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let sale of day.sales">
+                  <td class="ps-3 fw-bold text-primary">{{ sale.orderNo }}</td>
+                  <td class="text-truncate" style="max-width: 250px;">{{ sale.customerName || 'Walk-in' }}</td>
+                  <td class="text-center fw-bold">{{ sale.calcQty }}</td>
+                  <td class="fw-bold text-dark">{{ (sale.grandTotal || sale.subTotal) | number:'1.0-0' }}</td>
+                  <td class="text-info fw-bold">{{ sale.calcProfit | number:'1.0-0' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

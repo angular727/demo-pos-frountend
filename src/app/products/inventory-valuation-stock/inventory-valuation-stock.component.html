@@ -1,0 +1,147 @@
+<div class="container-fluid py-3 bg-light min-vh-100">
+
+  <!-- Summary Cards -->
+  <div class="row g-2 mb-3" *ngIf="!isLoading">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-primary text-white p-2 px-3">
+        <small class="fw-bold opacity-75 small">TOTAL PURCHASE</small>
+        <h4 class="fw-bold mb-0">{{ summary.totalPurchase | number }}</h4>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-success text-white p-2 px-3">
+        <small class="fw-bold opacity-75 small">AVAILABLE STOCK</small>
+        <h4 class="fw-bold mb-0">{{ summary.totalAvailable | number }}</h4>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-danger text-white p-2 px-3">
+        <small class="fw-bold opacity-75 small">STOCK VALUE (COST)</small>
+        <h4 class="fw-bold mb-0">Rs. {{ summary.totalCostValue | number:'1.0-0' }}</h4>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-info text-white p-2 px-3">
+        <small class="fw-bold opacity-75 small">ESTIMATED PROFIT</small>
+        <h4 class="fw-bold mb-0">Rs. {{ summary.totalProfit | number:'1.0-0' }}</h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-2 mb-2">
+    <label class="small fw-bold text-muted">SELECT USER</label>
+    <select class="form-select form-select-sm" [(ngModel)]="selectedUserId" (change)="onUserChange()">
+      <option value="">All Users</option>
+      <option *ngFor="let user of users" [value]="user.id || user._id">
+        {{ user.name || user.username }}
+      </option>
+    </select>
+  </div>
+
+  <!-- Filters -->
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-2 px-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="small fw-bold text-muted">SEARCH PRODUCT</label>
+          <input type="text" class="form-control form-control-sm" placeholder="Name or ID..." [(ngModel)]="searchTerm" (input)="applyFilter()">
+        </div>
+        <div class="col-md-2">
+          <label class="small fw-bold text-muted">START DATE</label>
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="startDate" (change)="applyFilter()">
+        </div>
+        <div class="col-md-2">
+          <label class="small fw-bold text-muted">END DATE</label>
+          <input type="date" class="form-control form-control-sm" [(ngModel)]="endDate" (change)="applyFilter()">
+        </div>
+        <div class="col-md-5 text-end">
+          <button class="btn btn-sm btn-outline-success px-3 me-2" (click)="downloadExcel()" [disabled]="downloadingExcel || isLoading">
+            {{ downloadingExcel ? 'Downloading...' : 'Download Excel' }}
+          </button>
+          <button class="btn btn-sm btn-primary px-3 me-2" (click)="loadReport()" [disabled]="isLoading">
+            Refresh Data
+          </button>
+          <span class="badge bg-dark">Total: {{ totalRecords }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="isLoading">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2 fw-bold">Loading...</p>
+  </div>
+
+  <!-- Table -->
+  <div class="card border-0 shadow-sm" *ngIf="!isLoading">
+    <div id="inventoryTableContainer" class="table-responsive" style="max-height: 600px; overflow-y: auto;" (scroll)="onTableScroll($event)">
+      <table class="table table-hover align-middle mb-0" style="min-width: 1200px; font-size: 0.85rem;">
+        <thead class="bg-dark text-white sticky-top" style="z-index: 10;">
+          <tr>
+            <th class="py-2 ps-3" style="width: 70px;">ID</th>
+            <th class="py-2" style="width: 250px;">Product Name</th>
+            <th class="py-2 text-center">Purchased</th>
+            <th class="py-2 text-center">Sold</th>
+            <th class="py-2 text-center bg-secondary">Available</th>
+            <th class="py-2 text-center">Buy (Unit-Price)</th>
+            <th class="py-2 text-center">Sale (Unit-Price)</th>
+            <th class="py-2 text-center">Total Buy</th>
+            <th class="py-2 text-center">Total Sale</th>
+            <th class="py-2 text-center text-info">Est. Profit</th>
+            <th class="py-2 pe-3 text-center">Date</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white">
+          <tr *ngFor="let item of pagedData">
+            <td class="ps-3 text-muted">{{ item.productId }}</td>
+            <td>
+              <div class="fw-bold text-dark">{{ item.productName }}</div>
+              <!-- <small class="text-muted" style="font-size: 0.75rem;">Batch: {{ item.batchNumber }}</small> -->
+               <small class="text-muted" style="font-size: 0.75rem;">Batches: {{ item.batchCount }}</small>
+            </td>
+            <td class="text-center">{{ item.totalUnits }}</td>
+            <td class="text-center text-danger">{{ item.soldQty }}</td>
+            <td class="text-center bg-light fw-bold text-primary">{{ item.stockQty }}</td>
+            <td class="text-center">{{ item.unitPrice | number:'1.2-2' }}</td>
+            <td class="text-center text-success fw-bold">{{ item.salePrice | number:'1.2-2' }}</td>
+            <td class="text-center">{{ item.buyValue | number:'1.0-0' }}</td>
+            <td class="text-center text-success">{{ item.saleValue | number:'1.0-0' }}</td>
+            <td class="text-center fw-bold text-info">{{ item.profit | number:'1.0-0' }}</td>
+            <td class="pe-3 text-center text-muted">{{ item.date | date:'dd-MM-yy' }}</td>
+          </tr>
+          <tr *ngIf="pagedData.length === 0">
+            <td colspan="11" class="text-center text-muted py-4">No records found</td>
+          </tr>
+        </tbody>
+        <tfoot class="bg-light sticky-bottom" *ngIf="pagedData.length > 0">
+          <tr class="fw-bold border-top border-2">
+            <td class="ps-3" colspan="2">Total</td>
+            <td class="text-center">{{ summary.totalPurchase | number }}</td>
+            <td class="text-center text-danger">{{ summary.totalSold | number }}</td>
+            <td class="text-center bg-secondary bg-opacity-25 text-primary">{{ summary.totalAvailable | number }}</td>
+            <td class="text-center">-</td>
+            <td class="text-center">-</td>
+            <td class="text-center">{{ summary.totalCostValue | number:'1.0-0' }}</td>
+            <td class="text-center text-success">{{ summary.totalSaleValue | number:'1.0-0' }}</td>
+            <td class="text-center text-info">{{ summary.totalProfit | number:'1.0-0' }}</td>
+            <td class="pe-3">-</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Scroll status (Previous/Next ki jagah - neeche scroll karne par agla data khud load hota hai) -->
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center p-2 px-3 border-top">
+      <div class="small text-muted fw-bold">
+        Showing {{ pagedData.length }} of {{ totalRecords }}
+      </div>
+      <div class="small text-muted fst-italic" *ngIf="isLoadingMore">
+        <span class="spinner-border spinner-border-sm me-1"></span> Loading more...
+      </div>
+      <div class="small text-muted" *ngIf="!isLoadingMore && currentPage >= totalPages && pagedData.length > 0">
+        All records loaded
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,220 @@
+<!-- add-inventory.component.html -->
+<div class="container mt-4 mb-4">
+    <div class="card inventory-card">
+      <!-- Card Header -->
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Add New Inventory</h3>
+      </div>
+  
+      <!-- Success Alert -->
+      <div class="alert alert-success alert-dismissible fade show m-3" role="alert" *ngIf="showSuccessAlert">
+        Inventory added successfully!
+        <button type="button" class="btn-close" (click)="showSuccessAlert = false"></button>
+      </div>
+  
+      <!-- Card Body -->
+      <div class="card-body">
+        <form [formGroup]="inventoryForm" (ngSubmit)="onSubmit()" class="needs-validation">
+          <!-- Product Information Section -->
+          <div class="section-card mb-4">
+            <!-- <h4 class="section-title">Product Information</h4> -->
+            <div class="row g-3">
+              <!-- Product Name -->
+              <div class="col-md-6">
+                
+                    <label class="form-label">Product Name <span class="text-danger">*</span></label>
+                    <ng-select
+                  
+                      
+                    placeholder="Search by name"
+                    [items]="options"
+                    (change)="onProductSelect($event)"
+                    bindLabel="name"
+                    (clear)="onClear()"
+                    formControlName="productRef"
+                    (search)="onSearch($event)"
+                    ></ng-select>
+                  
+              </div>
+  
+           
+          <!-- Quantity Information -->
+          <div class="col-md-6">
+            <div class="row g-2">
+              <div class="col-md-4" *ngIf="inventoryForm.get('productRef')?.value?.packType">
+                <label class="form-label">Packing*</label>
+                <input  class="form-control" formControlName="packType">
+              </div>
+              <!-- select option -->
+              <div class="col-md-5" *ngIf="!inventoryForm.get('productRef').value.packType">
+                <label class="form-label">Select Packing*</label>
+
+              <select  class="form-select" name="" id="" formControlName="packType" >
+              
+                <option *ngFor="let type of packingType">
+                  {{type}}
+                </option>
+              </select>
+              </div>
+            
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4">
+              <label class="form-label">Pack Quantity</label>
+              <input type="number" class="form-control" 
+                     formControlName="packQuantity" placeholder="Boxes">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Unit Quantity:</label>
+              <input type="number" class="form-control" 
+                     formControlName="unitPerpack">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Extra units</label>
+              <input type="number" class="form-control" 
+                     formControlName="extraUnit">
+            </div>
+            <!-- <div class="col-md-4">
+              <label class="form-label">Total Items <span class="text-danger"></span></label>
+              <input type="number" class="form-control" 
+                     formControlName="totalUnits">
+            </div> -->
+             <!-- Total Inventory -->
+             <div class="col-md-6">
+              <label class="form-label">Total Inventory*</label>
+              <input type="number" class="form-control" formControlName="totalInventory"
+                     [class.is-invalid]="inventoryForm.get('totalInventory')?.touched && inventoryForm.get('totalInventory')?.invalid">
+              <div class="invalid-feedback">Valid inventory quantity is required</div>
+            </div>
+          </div>
+          <!-- Pricing Information -->
+          <div class="col-md-12">
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label class="form-label">Price/unit <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" 
+                       formControlName="unitPrice">
+              </div>
+
+            
+              <div class="col-md-3">
+                <label class="form-label">Discount (%)</label>
+                <input type="number" class="form-control" 
+                       formControlName="discount">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Sale Price</label>
+                <input type="number" class="form-control" 
+                       formControlName="salePrice">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Wholesale Price</label>
+                <input type="number" class="form-control" 
+                       formControlName="wholeSalePrice">
+              </div>
+              <!-- <div class="col-md-3">
+                <label class="form-label">Expiry Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" 
+                       formControlName="expiryDate">
+              </div> -->
+              
+          
+              <div class="col-md-3">
+                <label class="form-label">Total Price</label>
+                <input type="number" class="form-control" 
+                       formControlName="totalPrice" readonly>
+              </div>
+              <div class="col-md-3">
+                <mat-form-field class="w-100">
+                  <mat-label>Expiry Date</mat-label>
+                  <input matInput 
+                         [matDatepicker]="picker" 
+                         formControlName="expiryDate"
+                     >
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+               
+              </div>
+            </div>
+          </div>
+           <!-- Description -->
+           <div class="col-md-12">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" rows="3" formControlName="description"></textarea>
+          </div>
+             
+            </div>
+          </div>
+  
+         
+  
+       <!-- Storage Information -->
+       <div class="col-md-12 mb-3">
+        <div class="row g-2">
+      
+          
+       
+          <div class="mt-3">
+            <div [formArrayName]="'locations'">
+              <div *ngFor="let location of getLocationsArray().controls; let i=index" 
+                   [formGroupName]="i" class="row mt-2">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label [for]="'location'+i">Location</label>
+                    <select class="form-control" [id]="'location'+i" 
+                            formControlName="name">
+                      <option value="">Select Location</option>
+                      <option *ngFor="let loc of availableLocations" 
+                              [value]="loc.name">
+                        {{loc.name}} 
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label [for]="'quantity'+i">Quantity</label>
+                    <input type="number" class="form-control" [id]="'quantity'+i" 
+                           formControlName="quantity"
+                           (change)="onQuantityChange()">
+                  </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                  <button type="button" class="btn btn-danger mb-3" 
+                          (click)="removeLocation(i)"
+                        >
+                    Remove
+                  </button>
+                </div>
+              
+              <!-- Error message -->
+              <div *ngIf="!isLocationQuantityValid(i)" class="alert alert-danger mt-2">
+                {{ getLocationQuantityError(i) }}
+              </div>
+           
+            </div>
+            <!-- <button type="button" class="btn btn-secondary mt-2" 
+            (click)="addLocation()">
+                Add Location
+              </button> -->
+              <br>
+          </div>
+          </div>
+        </div>
+      </div>
+  
+         
+          <!-- Form Actions -->
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" [disabled]="isSubmitting || inventoryForm.invalid">
+              <span class="spinner-border spinner-border-sm me-1" *ngIf="isSubmitting"></span>
+              {{ isSubmitting ? 'Adding...' : 'Add Inventory' }}
+            </button>
+            <!-- <button type="button" class="btn btn-secondary" (click)="resetForm()">Reset</button> -->
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

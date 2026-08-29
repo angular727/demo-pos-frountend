@@ -1,0 +1,35 @@
+<label for="{{index}}" class="custom-file-upload text-black">
+    {{label}}
+  </label>
+  <input type="file" #fileInput (change)="onFileSelected($event)" id="{{index}}" style="display: none;" />
+  
+  <div class="d-flex flex-wrap justify-content-start gap-2 mt-2">
+    <div class="position-relative" *ngFor="let imageUrl of imageUrls; let i = index">
+      <img src="{{ imageUrl }}" alt="Selected Image" width="200" height="140" class="rounded border">
+      <button class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1" type="button" (click)="removeImage(i)">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+  
+  
+  <!-- Show progress bars for uploading images -->
+  <div class="row">
+    <div class="col-6">
+    <div class="mt-1 col-md-12" *ngFor="let upload of uploads; let i = index">
+      <div *ngIf="upload.inProgress" class="progress">
+        <div
+          class="progress-bar"
+          role="progressbar"
+          [style.width.%]="upload.progress"
+          [attr.aria-valuenow]="upload.progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          {{ upload.progress | number: '1.0-0' }}%
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  

@@ -1,0 +1,110 @@
+<div class="container-fluid mt-3">
+  <!-- Filter Header -->
+<div class="row g-2 align-items-end">
+  <!-- Search -->
+  <div class="col-md-2">
+    <label class="small fw-bold">Search Product</label>
+    <input type="text" class="form-control" placeholder="Search..." [(ngModel)]="searchTerm" (keyup.enter)="onSearch()">
+  </div>
+
+
+  <div class="col-md-2">
+    <label class="small fw-bold">User</label>
+<select class="form-select" [(ngModel)]="currentUserId" (ngModelChange)="onSearch()">
+  <option value="">Select User</option> <!-- Default option lazmi rakhein -->
+  <option *ngFor="let user of allusers" [value]="user._id || user.id">
+    {{user.name}}
+  </option>
+</select>
+  </div>
+
+  <!-- Filter Type -->
+  <div class="col-md-2">
+    <label class="small fw-bold">Show Only</label>
+    <select class="form-select" [(ngModel)]="filterType" (change)="onSearch()">
+      <option value="all">All Products</option>
+      <option value="onlySold">Only Sold</option>
+      <!-- <option value="onlyPurchased">Only Purchased</option> -->
+    </select>
+  </div>
+
+  <!-- Dates -->
+<!-- From Date -->
+<div class="col-md-2">
+  <label class="small fw-bold">From</label>
+  <input class="form-control" name="d1" [(ngModel)]="startDate" ngbDatepicker #d1="ngbDatepicker" (click)="d1.toggle()" container="body">
+</div>
+
+<!-- To Date -->
+<div class="col-md-2">
+  <label class="small fw-bold">To</label>
+  <input class="form-control" name="d2" [(ngModel)]="endDate" ngbDatepicker #d2="ngbDatepicker" (click)="d2.toggle()" container="body">
+</div>
+
+  <!-- Buttons -->
+  <div class="col-md-2 d-flex gap-1">
+    <button class="btn btn-primary btn-sm w-100" (click)="onSearch()">Search</button>
+    <button class="btn btn-success btn-sm" (click)="downloadExcel()">Excel</button>
+  </div>
+</div>
+
+  <!-- Table Container -->
+  <div class="card shadow border-0 overflow-hidden">
+    <div class="scroll-container" (scroll)="onTableScroll($event)" style="height: 60vh; overflow-y: auto;">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-dark text-white sticky-top">
+          <tr>
+            <th style="width: 30%;">Product Name</th>
+            <th class="text-center" style="width: 12%;">Opening</th>
+            <th class="text-center" style="width: 12%;">Added</th>
+            <th class="text-center" style="width: 12%;">Sold Qty</th>
+            <th class="text-end" style="width: 17%;">Unit Price</th>
+            <th class="text-end" style="width: 17%;">Sale Amount</th>
+            <th class="text-center" style="width: 17%;">Closing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="6" class="text-center py-5">
+              <div class="spinner-border text-primary"></div>
+              <p class="mt-2 text-muted">Loading Data...</p>
+            </td>
+          </tr>
+
+          <tr *ngFor="let item of stockData">
+            <td>
+              <span class="fw-bold text-dark">{{item.productName}}</span><br>
+              <small class="text-muted">{{item.barcode}}</small>
+            </td>
+            <td class="text-center" [ngClass]="item.opening < 0 ? 'text-danger':''">{{item.opening}}</td>
+            <td class="text-center text-info">{{item.added}}</td>
+            <td class="text-center text-primary">{{item.sold}}</td>
+            <td class="text-end text-muted small">{{item.unitPrice | currency:'PKR ':'symbol':'1.0-0'}}</td>
+            <td class="text-end text-success fw-bold">{{item.amount | currency:'PKR ':'symbol':'1.0-0'}}</td>
+            <td class="text-center fw-bold" [ngClass]="item.closing < 0 ? 'text-danger':'text-dark'">{{item.closing}}</td>
+          </tr>
+
+          <tr *ngIf="loadingMore">
+            <td colspan="6" class="text-center py-3 bg-light">
+              <div class="spinner-grow spinner-grow-sm text-primary"></div> Loading more...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- GRAND TOTALS -->
+    <div class="card-footer p-0 bg-warning-subtle border-top-2 border-dark">
+      <table class="table mb-0 fw-bold">
+        <tr>
+          <td style="width: 30%;">GRAND TOTALS (Filtered)</td>
+          <td class="text-center" style="width: 12%;">{{summary.opening}}</td>
+          <td class="text-center" style="width: 12%;">{{summary.added}}</td>
+          <td class="text-center text-primary" style="width: 12%;">{{summary.sold}}</td>
+          <td class="text-end text-success" style="width: 17%;">{{summary.amount | currency:'PKR ':'symbol':'1.0-0'}}</td>
+          <td class="text-center" style="width: 17%;">{{summary.closing}}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>

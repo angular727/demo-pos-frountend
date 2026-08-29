@@ -1,0 +1,61 @@
+
+
+<!-- <div class="container">
+    <div class="stock-container">
+    
+        <div class="quick-actions mt-4">
+          <button 
+            class="btn btn-success custom-btn-sm" 
+            (click)="addStock()">
+            <i class="fas fa-plus"></i> 
+            Add
+          </button>
+    
+          <button 
+            class="btn btn-danger custom-btn-sm" 
+            (click)="belowStock()">
+            <i class="fas fa-minus"></i> 
+            Low stock
+          </button>
+        </div>
+      </div>
+    </div> -->
+
+    <div class="container-fluid">
+        <div class="">
+          <button type="button"
+            class="btn btn-success btn-sm" 
+            (click)="addStock()">
+            <!-- <i class="fas fa-plus"></i>  -->
+            Add Inventory
+          </button>
+    
+          <button type="button"
+            class="btn btn-danger btn-sm ms-2" 
+            (click)="belowStock()">
+            <!-- <i class="fas fa-minus"></i>  -->
+            Low stock
+          </button>
+
+                 <button type="button"
+            class="btn btn-danger btn-sm ms-2" 
+            routerLink="/product/inventory">
+            Inventory
+          </button>
+        </div>
+      </div>
+    
+   
+
+<app-generic-table
+
+[apiEndpoint]="apiEndpoint"
+[columns]="columns"
+[extraParams]="extraParams"
+>
+</app-generic-table>
+
+
+
+
+

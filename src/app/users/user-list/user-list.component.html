@@ -1,0 +1,113 @@
+
+<ul ngbNav #nav="ngbNav" [(activeId)]="active"  style="margin-top: 17px;" class="nav-tabs" appTopNaveBar>
+	<li [ngbNavItem]="1">
+		<a ngbNavLink >Pos Users</a>
+		<ng-template ngbNavContent>
+
+
+      <div class="row mt-4">
+        <div class="row justify-content-end">
+          <div class="col-sm-3 mb-3">
+           <input type="text" class="form-control " placeholder="search username" id="search" [(ngModel)]="searchTerm">
+    </div>
+
+    <!-- <ng-container *ngIf="loader"><app-main-loader></app-main-loader></ng-container> -->
+    <div *ngIf="!loader && posUsers.length==0"  class="container-loader container-height">
+     <b class="text-muted">No Data</b>
+  </div>
+  
+    </div>
+
+        <div class="col-md-4 " *ngFor="let account of posUsers | search:searchTerm"  >
+          <div class="card mx-2 mb-2">
+          <div class="card-body" >
+            <h5 class="card-title">{{account.username}}</h5>
+            <h6 class="card-subtitle mb-2 ">{{account.role}}</h6>
+
+          <div class="row">
+            <div class="col-8"> <button class="btn btn-sm btn-secondary mt-2" role="button" (click)="viewPassword(account._id)">View Details</button></div>
+          
+          </div>
+        </div>
+
+          </div>
+        </div>
+      </div>    
+		</ng-template>
+	</li>
+  <li [ngbNavItem]="2">
+		<a ngbNavLink >Customer</a>
+		<ng-template ngbNavContent>
+      <div class="row mt-4">
+        <div *ngFor="let account of customerAccount" style="width: 18rem;" >
+          <div class="card mx-2 mb-2"  appBackgroundcolor>
+          <div class="card-body" >
+             <h6 class="card-title">User Name: {{account.username}}</h6>
+            <h6 class="card-title">User Email: {{account.email}}</h6>
+            <div class="row">
+              <div class="col-8"> <button class="btn btn-sm btn-secondary mt-2" role="button" (click)="viewPassword(account._id)">View Details</button></div>
+              </div>
+          </div>
+          </div>
+        </div>
+      </div>
+			
+		</ng-template>
+	</li>
+
+
+
+
+
+
+
+	<li [ngbNavItem]="3">
+		<a ngbNavLink >Freeze Accounts</a>
+		<ng-template ngbNavContent>
+      <div class="row mt-4" >
+
+        <div *ngFor="let account of freezeAccounts" style="width: 18rem;">
+          <div class="card mx-2 mb-1" appBackgroundcolor>
+          <div class="card-body" >
+            <h5 class="card-title">{{account.username}}</h5>
+            <h6 class="card-subtitle mb-2 ">{{account.role}}</h6>
+            <div class="row">
+              <div class="col-8"> <button class="btn btn-sm btn-secondary mt-2" role="button" (click)="viewPassword(account._id)">View Details</button></div>
+           
+               </div>
+          </div>
+        </div>
+        </div>
+      </div>
+			
+		</ng-template>
+	</li>
+
+  	<li [ngbNavItem]="4">
+		<a ngbNavLink >All Accounts</a>
+		<ng-template ngbNavContent>
+      <div class="row mt-4" >
+
+        <div *ngFor="let account of accounts" style="width: 18rem;">
+          <div class="card mx-2 mb-1" appBackgroundcolor>
+          <div class="card-body" >
+            <h5 class="card-title">{{account.username}}</h5>
+            <h6 class="card-subtitle mb-2 ">{{account.role}}</h6>
+            <div class="row">
+              <div class="col-8"> <button class="btn btn-sm btn-secondary mt-2" role="button" (click)="viewPassword(account._id)">View Details</button></div>
+           
+               </div>
+          </div>
+        </div>
+        </div>
+      </div>
+			
+		</ng-template>
+	</li>
+	
+</ul>
+
+<div [ngbNavOutlet]="nav" class="mt-2"></div>
+
+
+

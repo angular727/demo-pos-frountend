@@ -1,0 +1,93 @@
+.user-header {
+    position: relative;
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .user-info {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+  }
+  
+  .user-name {
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-left: 10px;
+  }
+  
+  .user-menu {
+    background-color: rgba(0, 0, 0, 0.1); /* Slightly darker than the sidebar */
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+    opacity: 0;
+  }
+  
+  .user-menu.show {
+    max-height: 50px; /* Adjust based on your content */
+    opacity: 1;
+  }
+  
+  .logout-option {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.3s;
+  }
+  
+  .logout-option:hover {
+    background-color: #222121c2;
+  }
+  
+  .logout-option i {
+    margin-right: 10px;
+  }
+  a:hover{
+    color:aliceblue
+  }
+  /* Add a subtle arrow to indicate dropdown */
+  .user-info::after {
+    content: '';
+    display: inline-block;
+    margin-left: 5px;
+    vertical-align: middle;
+    border-top: 4px solid;
+    border-right: 4px solid transparent;
+    border-left: 4px solid transparent;
+    transition: transform 0.3s ease-out;
+  }
+  
+  .user-info.open::after {
+    transform: rotate(180deg);
+  }
+  
+  /* Adjustments for collapsed state */
+  :host-context(.sidebar-collapsed:not(.sidebar-hover)) .user-header {
+    padding: 15px 5px;
+  }
+  
+  :host-context(.sidebar-collapsed:not(.sidebar-hover)) .user-name,
+  :host-context(.sidebar-collapsed:not(.sidebar-hover)) .bi-chevron-down,
+  :host-context(.sidebar-collapsed:not(.sidebar-hover)) .bi-chevron-up {
+    display: none;
+  }
+  
+  :host-context(.sidebar-collapsed:not(.sidebar-hover)) .user-menu.show {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    width: 200px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  }

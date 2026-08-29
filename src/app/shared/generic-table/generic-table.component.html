@@ -1,0 +1,334 @@
+
+<div class="container-fluid">
+  <div class="card px-3">
+                <div class="row py-2">
+ 
+      <div class="col-md-6 text-start" *ngIf="getUserRole === 'admin'">
+
+        
+        <ng-container *ngIf="options?.showButton">
+          <div class="btn-group" role="group" aria-label="Basic example">
+            <button type="button" class="btn btn-primary btn-sm" (click)="openModal(options)">  {{options.buttonText}}
+            </button>
+           
+          </div>
+         
+        </ng-container>
+        <ng-container>
+        <button class="btn btn-primary btn-sm ms-1" (click)="downloadExcel()">Download</button>
+        <!-- <button class="btn btn-secondary btn-sm ms-1"
+        (click)="toggleLanguage()">
+  {{ isUrdu ? 'English' : 'اردو' }}
+</button> -->
+
+      </ng-container>
+      <ng-container *ngIf="tableId == 'saleList'">
+       
+         <button 
+          [ngClass]="forceLocalMode ? 'btn-danger' : 'btn-success'"
+         class="btn btn-primary btn-sm ms-1"
+          (click)="toggleOfflineMode()"
+        >
+          Toggle {{ forceLocalMode ? 'Online' : 'Offline' }}
+        </button>
+
+        
+       
+      </ng-container>
+    
+  </div>
+     
+      <div class="col-md-6 text-end"  *ngIf="!(menuIds.export == tableId)">
+        <div class="row" >
+        
+         
+          <div class="col-md-5">
+            <app-common-date-picker (dateChanges)="onDateChanges($event)" 
+                                  [defaultDate]="dateFilter.startDate" 
+                                  [fieldName]="'startDate'">
+            </app-common-date-picker>
+          </div>
+          <div class="col-md-5">
+            <app-common-date-picker (dateChanges)="onDateChanges($event)" 
+                                  [defaultDate]="dateFilter.endDate" 
+                                  [fieldName]="'endDate'">
+            </app-common-date-picker>
+          </div>
+     
+          <div class="col-md-2">
+            <button 
+              class="btn btn-primary btn-sm text-white mt-1" 
+              [ngStyle]="{'background-color':tableSettings.buttonColor}" 
+              (click)="topFilterSubmit()">
+              Submit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ng-container [ngSwitch]="viewMode">
+
+  <div class="table-container" [class.responsive-table]="tableSettings.tableResposive"
+  [class.full-text-table]="tableSettings.tableFullText"
+  [class.wrap-text-table]="tableSettings.tableWrap">
+  <div class="table-overlay" *ngIf="showTableLoader">
+    <div class="spinner-container">
+      <div class="loader"></div>
+      </div>
+  </div>
+
+<div class="table-responsive" >
+
+  <ng-container *ngSwitchCase="'table'">
+
+ <table class="table table-bordered table-striped table-hover shadow expandable-table">
+  <thead class="bg-light sticky-top">
+    <tr>
+      <th *ngFor="let column of visibleColumns;trackBy: trackByFn"
+          tableStyle [tableHeader]="'header'" class="expandable-cell text-white">
+          <ng-container *ngIf="(column.type === 'selection' && showCheckboxes); else noSelection">
+            <div class="form-check">
+              <input 
+                id="{{column.type}}"
+                type="checkbox" 
+                class="form-check-input adjust-selection me-2"
+                [checked]="areAllSelected()"
+                [indeterminate]="isIndeterminate()"
+                (change)="toggleAllSelection($event)"
+              >
+              <label for="{{column.type}}">{{ column.header }}</label>
+            </div>
+          </ng-container>
+          <ng-template #noSelection>
+            {{ column.header }}
+          </ng-template>
+
+      </th>
+    </tr>
+    <tr>
+
+      <th *ngFor="let column of visibleColumns; trackBy: trackByFn">
+        <!-- <ng-container *ngIf="column.field == 'territory' ; else noTerritory">
+          <app-table-filter 
+          [searchBy]="column.field"
+         
+          (filterValueChanged)="tableFilterValue($event, column.field)">
+        </app-table-filter>
+        </ng-container> -->
+        <!-- <ng-template #noTerritory> -->
+       <ng-container *ngIf="column.field == 'productName' ; else noProduct">
+        <app-table-filter 
+          [searchBy]="column.field"
+         [preDefineValues]="localStorageProducts"
+          (filterValueChanged)="tableFilterValue($event, column.field)">
+        </app-table-filter>
+      </ng-container>
+      <ng-template #noProduct>
+        <ng-container *ngIf="column.searchable">
+        <app-table-filter 
+          [searchBy]="column.field"
+       
+          (filterValueChanged)="tableFilterValue($event, column.field)">
+        </app-table-filter>
+      </ng-container>
+      </ng-template>
+      <!-- </ng-template> -->
+      </th>
+    </tr>
+  </thead>
+
+      <tbody>
+        <ng-container >
+        <tr *ngFor="let row of data; trackBy: trackByFn" 
+        appContextMenu 
+        [tableId]="tableId"
+        [visibleColumns]="visibleColumns"
+        [menuData]="row"
+     
+        [class.context-menu-active]="row?._id == activeContextMenuRow"
+        (contextMenuOpen)="onContextMenuOpen($event)"
+        (contextMenuClose)="onContextMenuClose()"
+        [selectionData]="selectedRows"
+        [class.selected]="isSelected(row)">
+      <!-- Keep your existing td code -->
+    
+          <td *ngFor="let column of visibleColumns"
+          class="expandable-cell"  [class.truncate-cell]="tableSettings.responsive" appCopyText >
+            
+            <ng-container [ngSwitch]="column.type">
+              <ng-container *ngSwitchCase="'image'">
+                <app-lazzy-image
+                *ngIf="row[column.field]?.length>0 && row[column.field][0]"
+                [imageObject]="row[column.field][0]"
+              
+              ></app-lazzy-image>
+                <span *ngIf="!(row[column.field]?.length>0) || !row[column.field][0]">No image</span>
+              </ng-container>
+              
+              <!-- <ng-container *ngSwitchCase="'selection'">
+                <div class="form-check">
+                  <input *ngIf="column.type === 'selection' && showCheckboxes"
+                         [id]="row._id"
+                         type="checkbox"
+                         class="form-check-input"
+                         [checked]="isSelected(row)"
+                         (change)="toggleSelection(row, $event)">
+                  <label [for]="row._id"> {{ row | visiblecolumn : column }}</label>
+                </div>
+              </ng-container> -->
+              <ng-container *ngSwitchCase="'date'">
+                <!-- {{ row[column.field] | date: 'dd/MM/yyyy' }} -->
+                {{ row[column.field] | date: 'd-MMMM-y' }}
+              </ng-container>
+               <ng-container *ngSwitchCase="'array'">
+                <!-- {{ row[column.field] | date: 'dd/MM/yyyy' }} -->
+                {{ arrayBreakDown(row, column) }}
+              </ng-container>
+              <ng-container *ngSwitchCase="'format'">
+                {{ column.format(row[column.field])}}
+              </ng-container>
+              <ng-container *ngSwitchCase="'rowFormat'">
+                {{ column.format(row)}}
+              </ng-container>
+              
+              <ng-container *ngSwitchCase="'balance'">
+                {{ row['debit'] - row['credit'] }}
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <span appTruncateTooltip
+                      [tooltipText]="row | visiblecolumn : column"
+                      [ngbTooltip]=""
+                      class="truncate-text">
+                  <span *ngIf="column.field === 'syncStatus'" 
+                        [class]="(row | visiblecolumn : column).class">
+                    {{ (row | visiblecolumn : column).text }}
+                  </span>
+                  
+                
+                  <!-- <ng-container *ngIf="column.field !== 'syncStatus' ">
+                    {{ row[column.field] }}
+                  </ng-container> -->
+
+<ng-container *ngIf="column.field !== 'syncStatus'">
+  <span [class.urdu-text]="column.field === 'ProductsNameurdu'">
+    {{ row[column.field] }}
+  </span>
+
+</ng-container>
+                  <!-- ........................................................ -->
+<!-- <ng-container *ngIf="column.field === 'productName' || column.field === 'name'">
+  <span class="urdu-text" *ngIf="isUrdu">
+    {{ row[column.field] | translateUrdu }}
+  </span>
+
+  <span *ngIf="!isUrdu">
+    {{ row[column.field] }}
+  </span>
+</ng-container>
+
+
+<ng-container *ngIf="column.field !== 'productName' && column.field !== 'name'">
+  {{ row[column.field] }}
+</ng-container> -->
+
+
+
+
+
+              <!-- ..................................................................... -->
+                  <!-- <ng-container *ngIf="column.field !== 'syncStatus'">
+  <span class="urdu-text">
+    {{ row[column.field] | translateUrdu  }}
+  </span>
+</ng-container> -->
+
+                <!-- <ng-container *ngIf="column.field == 'delete' ">
+                <button class="btn btn-danger" (click)="onDelete(row._id)">Delete</button>     
+                </ng-container> -->
+              
+                </span>
+              </ng-container>
+            </ng-container>
+          </td>
+        </tr>
+      </ng-container>
+          <!-- Loading Indicator -->
+       
+      </tbody>
+   
+    </table>
+</ng-container>
+  
+  </div>
+</div>
+</ng-container>
+
+<!-- Add pagination controls -->
+<div class="d-flex justify-content-between align-items-center p-3 border-top">
+
+  <div>
+    <!-- Settings Button -->
+  <button class="btn text-white btn-sm floating-settings" (click)="adjustColumns()"    [ngStyle]="{'background-color':tableSettings.buttonColor}" >
+    <i class="bi bi-gear"></i>
+  </button>
+    Showing {{ (dataPagination.currentPage - 1) * perpageData + 1 }} to 
+    {{ Math.min(dataPagination.currentPage * perpageData, dataPagination.totalItems) }}
+    of {{ dataPagination.totalItems }} entries
+  </div>
+  <!-- Download PDF -->
+  <!-- <div> 
+    <button class="btn btn-outline-secondary" (click)="downloadPdf()"> Download PDF </button>
+
+  </div> -->
+ 
+  <nav aria-label="Table pagination" >
+    <ul class="pagination mb-0">
+      <!-- First page -->
+      <li class="page-item" [class.disabled]="dataPagination.currentPage === 1">
+        <button class="page-link text-white" (click)="onPageChange(1)" [ngStyle]="{'background-color':tableSettings.buttonColor}" >
+          <!-- <i class="bi bi-chevron-double-left"></i> --><i class="bi bi-caret-left-fill"></i>
+        </button>
+      </li>
+      
+      <!-- Previous page -->
+      <li class="page-item" [class.disabled]="dataPagination.currentPage === 1">
+        <button class="page-link text-white" (click)="onPageChange(dataPagination.currentPage - 1)" [ngStyle]="{'background-color':tableSettings.buttonColor}" >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+      </li>
+      
+      <!-- Page numbers -->
+      <ng-container *ngFor="let page of getPageNumbers()">
+        <li class="page-item" *ngIf="page !== '...'" 
+            [class.active]="page === dataPagination.currentPage">
+          <button class="page-link text-white" (click)="onPageChange(page)" [ngStyle]="{'background-color':tableSettings.buttonColor}" >{{ page }}</button>
+        </li>
+        <li class="page-item disabled" *ngIf="page === '...'">
+          <span class="page-link">...</span>
+        </li>
+
+      </ng-container>
+      
+      <!-- Next page -->
+      <li class="page-item" [class.disabled]="dataPagination.currentPage === dataPagination.totalPages">
+        <button class="page-link text-white" (click)="onPageChange(dataPagination.currentPage + 1)" [ngStyle]="{'background-color':tableSettings.buttonColor}" >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </li>
+      
+      <!-- Last page -->
+      <li class="page-item" [class.disabled]="dataPagination.currentPage === dataPagination.totalPages">
+        <button class="page-link text-white" (click)="onPageChange(dataPagination.totalPages)" [ngStyle]="{'background-color':tableSettings.buttonColor}" >
+          <!-- <i class="bi bi-chevron-double-right"></i> --><i class="bi bi-caret-right-fill"></i>
+        </button>
+      </li>
+    </ul>
+  </nav>
+  <!-- <button class="btn btn-primary" (click)="openAdvancedFilters()">
+    Advanced Filters
+  </button> -->
+</div>
+</div>
+
+  
+</div>

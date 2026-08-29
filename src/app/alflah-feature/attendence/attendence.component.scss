@@ -1,0 +1,28 @@
+th, td {
+    width: 120px; 
+  }
+  
+  .btn-danger{
+    background-color: #3d5c7d;
+  }
+
+
+  .card-body {
+    overflow-x: auto;
+    scrollbar-color: rgb(164, 164, 164) transparent;
+    scrollbar-width: thin;
+  }
+
+  .card-body::-webkit-scrollbar {
+    height: 10px;
+  }
+
+  .card-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .card-body::-webkit-scrollbar-thumb {
+    background-color: #007bff;
+    border-radius: 5px;
+  }
+

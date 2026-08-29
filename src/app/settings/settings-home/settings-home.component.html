@@ -1,0 +1,47 @@
+<ul ngbNav #nav="ngbNav" [(activeId)]="active" class="nav-tabs">
+	<li [ngbNavItem]="1">
+		<a ngbNavLink>Categories</a>
+		<ng-template ngbNavContent>
+			<app-category-list></app-category-list>
+		</ng-template>
+	</li>
+	<li [ngbNavItem]="2">
+		<a ngbNavLink>Units</a>
+		<ng-template ngbNavContent>
+            <app-unit-list></app-unit-list>
+		</ng-template>
+	</li>
+	<li [ngbNavItem]="3">
+		<a ngbNavLink>Customer Types</a>
+		<ng-template ngbNavContent>
+			<app-customer-type-list></app-customer-type-list>
+		</ng-template>
+	</li>
+	<!-- <li [ngbNavItem]="4">
+		<a ngbNavLink>Case Types</a>
+		<ng-template ngbNavContent>
+		<app-case-type-list></app-case-type-list>
+		</ng-template>
+	</li> -->
+	<!-- <li [ngbNavItem]="5">
+		<a ngbNavLink>Place</a>
+		<ng-template ngbNavContent>
+	    <app-place-list></app-place-list>
+		</ng-template>
+	</li> -->
+	<li [ngbNavItem]="6">
+		<a ngbNavLink>Banks</a>
+		<ng-template ngbNavContent>
+	   <app-bank-list></app-bank-list>
+		</ng-template>
+	</li>
+	<li [ngbNavItem]="7">
+		<a ngbNavLink>Expense Category</a>
+		<ng-template ngbNavContent>
+	  <app-expense-category-list></app-expense-category-list>
+		</ng-template>
+	</li>
+</ul>
+
+<div [ngbNavOutlet]="nav" class="mt-2"></div>
+

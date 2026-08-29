@@ -1,0 +1,74 @@
+
+<app-top-header></app-top-header>
+
+<!-- <div class="wrapper" [class.sidebar-collapsed]="isCollapsed" [class.sidebar-hover]="isHovered">
+  <nav id="sidebar"  sidebarColor
+  [sidebarHeader]="'nav'"
+       [class.collapsed]="isCollapsed"
+       [class.overlay]="isHovered"
+       (mouseenter)="onMouseEnter()" 
+       (mouseleave)="onMouseLeave()">
+    <div class="sidebar-header"  sidebarColor  [sidebarHeader]="'header'">
+      <div class="logo-container bg-transparent">
+     
+      <ng-container >
+        <img src="../../../assets/logos/logo.png" alt="Vendor Logo" class="company-logo">
+      </ng-container>
+      </div>
+      <span class="logo-text" [class.d-none]="isCollapsed && !isHovered">POS</span>
+      <button class="sidebar-toggle" (click)="toggleSidebar()">   
+        <i class="bi" [ngClass]="isCollapsed ? 'bi-arrow-right-square' : 'bi-arrow-left-square'"></i>
+      </button>
+    </div>
+    
+    <app-user-header 
+      [user]="currentUser" 
+      [isCollapsed]="isCollapsed" 
+      [isHovered]="isHovered"
+      (logout)="onLogout()">
+    </app-user-header>
+    
+    <div class="sidebar-content" #sidebarContent>
+      <ul class="nav flex-column">
+        <li class="nav-item" *ngFor="let item of menuItems" 
+        [routerLinkActive]="'active'" 
+ 
+        sidebarColor 
+        [sidebarHeader]="'navItem'">
+         
+          <ng-container *ngIf="!item.children; else dropdown">
+            <a class="nav-link" [routerLink]="item.link" >
+              <i class="bi {{item.icon}}"></i>
+              <span [class.d-none]="isCollapsed && !isHovered">{{item.text}}</span>
+            </a>
+          </ng-container>
+          <ng-template #dropdown>
+            <div class="dropdown" [class.show]="item.isOpen" [id]="'dropdown-' + item.id" >
+
+              <a class="nav-link dropdown-toggle" (click)="toggleDropdown(item)" sidebarColor  [sidebarHeader]="'navItem'">
+                <i class="bi {{item.icon}}"></i>
+                <span [class.d-none]="isCollapsed && !isHovered">{{item.text}}</span>
+                <span class="dropdown-arrow"></span>
+              </a>
+              <div class="dropdown-menu" sidebarColor [@dropdownAnimation]="item.animationState" [ngClass]="{ 'show': item.isOpen }" appSidebarColor>
+                <a *ngFor="let child of item.children" class="dropdown-item" [routerLink]="child.link" routerLinkActive="active" sidebarColor  [sidebarHeader]="'navItem'">
+                  <i class="bi {{child.icon}}"></i> 
+                  <span [class.d-none]="isCollapsed && !isHovered">{{child.text}}</span>
+                </a>
+              </div>
+            </div>
+          </ng-template>
+        
+        </li>
+
+      </ul>
+    </div>
+  </nav>
+
+  <div id="content" [style.margin-left.px]="contentMargin">
+    <div class="container-fluid">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+  
+</div> -->

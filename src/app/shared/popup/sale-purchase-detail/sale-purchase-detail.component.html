@@ -1,0 +1,233 @@
+<!-- <div class="container my-1">
+  <div class="card shadow-lg">
+    <div class="card-header bg-primary text-white p-2">
+      <div class="row">
+        <div class="col-8 text-start">
+          <h5><strong>Report:</strong> {{ message?.date }}</h5>
+        </div>
+        <div class="col-4 text-end">
+          <button class="btn btn-close text-white" (click)="closeModal()"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container mt-4" style="max-height: 80vh; overflow-y: auto;">
+      <div *ngFor="let sale of saleDetail" class="card mb-4 shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Order #{{ sale.orderNo }}</h5>
+          <span>Sale Date: {{ sale.saleDate | date: 'mediumDate' }}</span>
+        </div>
+        <div class="card-body">
+          <h6 class="text-secondary">Customer Details:</h6>
+          <ul class="list-unstyled">
+            <li><strong>Name:</strong> {{ sale.customerRef.name }}</li>
+            <li><strong>Phone:</strong> {{ sale.customerRef.phone }}</li>
+            <li><strong>City:</strong> {{ sale.customerRef.city }}</li>
+          </ul>
+
+          <hr />
+
+          <h6 class="text-secondary">Sale Details:</h6>
+          <div *ngFor="let detail of sale.saleDetail" class="mb-4">
+            <div class="row">
+              <div class="col-md-8">
+                <p><strong>Product Name:</strong> {{ detail.productName }}</p>
+                <p><strong>Sale Price:</strong> {{ detail.salePrice }}</p>
+                <p><strong>Quantity:</strong> {{ detail.saleQuantity }}</p>
+                <p><strong>Unit:</strong> {{ detail.stockRef.unit }}</p>
+                <p><strong>Brand:</strong> {{ detail.stockRef.productRef.brand }}</p>
+                <p><strong>Category:</strong> {{ detail.stockRef.productRef.categoryName }}</p>
+              </div>
+              <div class="col-md-4">
+                <div *ngIf="detail.stockRef.productRef.images.length > 0">
+                  <img
+                    *ngFor="let img of detail.stockRef.productRef.images"
+                    [src]="img"
+                    alt="Product Image"
+                    class="img-fluid rounded shadow mb-2"
+                    style="width: 100%; height: 200px;"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr />
+
+          <h6 class="text-secondary">Order Summary:</h6>
+          <p><strong>SubTotal:</strong> {{ sale.subTotal }}</p>
+        </div>
+     
+      </div>
+    </div>
+
+  </div>
+</div> -->
+
+
+
+
+
+
+<div class="container my-1">
+    <div class="card shadow-lg">
+      <div class="card-header bg-primary text-white p-2">
+        <div class="row">
+          <div class="col-8 text-start">
+            <h5><strong>Report:</strong> {{ message?.date }}</h5>
+          </div>
+          <div class="col-4 text-end">
+            <button class="btn btn-close text-white" (click)="closeModal()"></button>
+          </div>
+        </div>
+      </div>
+  
+      <div class="container mt-4" style="max-height: 80vh; overflow-y: auto;">
+        <!-- Tabs for Sale and Purchase -->
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              [ngClass]="{ active: activeTab === 'sale' }"
+              id="sale-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#sale"
+              type="button"
+              role="tab"
+              aria-controls="sale"
+              aria-selected="true"
+              (click)="setActiveTab('sale')"
+            >
+              Sale Details
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              [ngClass]="{ active: activeTab === 'purchase' }"
+              id="purchase-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#purchase"
+              type="button"
+              role="tab"
+              aria-controls="purchase"
+              aria-selected="false"
+              (click)="setActiveTab('purchase')"
+            >
+              Purchase Details
+            </button>
+          </li>
+        </ul>
+  
+  <div *ngIf="loading" class="text-center">
+    <h6 class="loader p-5" >Loading...</h6>
+  </div>
+  
+        <div class="tab-content" *ngIf="!loading">
+          <!-- Sale Tab -->
+          <!-- <div class="tab-pane fade show active" id="sale" role="tabpanel" aria-labelledby="sale-tab"> -->
+            <div class="tab-pane fade" [ngClass]="{ 'show active': activeTab === 'sale' }" id="sale" role="tabpanel" aria-labelledby="sale-tab">
+            <div *ngFor="let sale of saleDetail" class="card mb-4 shadow-lg">
+              <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Order #{{ sale.orderNo }}</h5>
+                <span>Sale Date: {{ sale.saleDate | date: 'mediumDate' }}</span>
+              </div>
+              <div class="card-body">
+                <h6 class="text-secondary">Customer Details:</h6>
+                <ul class="list-unstyled">
+                  <li><strong>Name:</strong> {{ sale?.customerRef?.name }}</li>
+                  <li><strong>Phone:</strong> {{ sale?.customerRef?.phone }}</li>
+                  <li><strong>City:</strong> {{ sale?.customerRef?.city }}</li>
+                </ul>
+  
+                <hr />
+  
+                <h6 class="text-secondary">Sale Details:</h6>
+                <div *ngFor="let detail of sale?.saleDetail" class="mb-4">
+                  <div class="row">
+                    <div class="col-md-8">
+                      <p><strong>Product Name:</strong> {{ detail?.productName }}</p>
+                      <p><strong>Sale Price:</strong> {{ detail?.salePrice }}</p>
+                      <p><strong>Quantity:</strong> {{ detail?.saleQuantity }}</p>
+                      <p><strong>Unit:</strong> {{ detail?.stockRef.unit }}</p>
+                      <p><strong>Brand:</strong> {{ detail?.stockRef?.productRef.brand }}</p>
+                      <p><strong>Category:</strong> {{ detail?.stockRef?.productRef?.categoryName }}</p>
+                    </div>
+                    <div class="col-md-4">
+                      <div *ngIf="detail?.stockRef?.productRef?.images.length > 0">
+                        <img
+                          *ngFor="let img of detail?.stockRef?.productRef?.images"
+                          [src]="img"
+                          alt="Product Image"
+                          class="img-fluid rounded shadow-xxl mb-2"
+                          style="width: 100%; height: 200px;"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+  
+                <hr />
+  
+                <h6 class="text-secondary">Order Summary:</h6>
+                <p><strong>SubTotal:</strong> {{ sale.subTotal }}</p>
+              </div>
+            </div>
+          </div>
+  
+          <!-- Purchase Tab -->
+          <!-- <div class="tab-pane fade" id="purchase" role="tabpanel" aria-labelledby="purchase-tab"> -->
+            <div class="tab-pane fade" [ngClass]="{ 'show active': activeTab === 'purchase' }" id="purchase" role="tabpanel" aria-labelledby="purchase-tab">
+            <div *ngFor="let purchase of purchaseDetail" class="card mb-4 shadow-lg">
+              <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Purchase #{{ purchase.invoiceNo }}</h5>
+                <span>Purchase Date: {{ purchase.purchaseDate | date: 'mediumDate' }}</span>
+              </div>
+              <div class="card-body">
+                <h6 class="text-secondary">Supplier Details:</h6>
+                <ul class="list-unstyled">
+                  <li><strong>Name:</strong> {{ purchase?.supplierRef?.name }}</li>
+                  <li><strong>Phone:</strong> {{ purchase?.supplierRef?.phone }}</li>
+                  <li><strong>City:</strong> {{ purchase?.supplierRef?.city }}</li>
+                </ul>
+  
+                <hr />
+  
+                <h6 class="text-secondary">Purchase Details:</h6>
+                <div *ngFor="let detail of purchase?.stockRef" class="mb-4">
+                  <div class="row">
+                    <div class="col-md-8">
+                      <p><strong>Product Name:</strong> {{ detail?.productRef?.name }}</p>
+                      <p><strong>Price Per Piece:</strong> {{ detail?.pricePerPiece }}</p>
+                      <p><strong>Total Stock:</strong> {{ detail?.totalStock }}</p>
+                      <p><strong>Unit:</strong> {{ detail?.unit }}</p>
+                      <p><strong>Brand:</strong> {{ detail?.productRef?.brand }}</p>
+                      <p><strong>Category:</strong> {{ detail?.productRef?.categoryName }}</p>
+                    </div>
+                    <div class="col-md-4">
+                      <div *ngIf="detail?.productRef?.images?.length > 0">
+                        <img
+                          *ngFor="let img of detail?.productRef?.images"
+                          [src]="img"
+                          alt="Product Image"
+                          class="img-fluid rounded shadow-lg mb-2"
+                          style="width: 100%; height: 200px;"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+  
+                <hr />
+  
+                <h6 class="text-secondary">Order Summary:</h6>
+                <p><strong>SubTotal:</strong> {{ purchase?.subTotal }}</p>
+                <!-- <p><strong>Total Price:</strong> {{ purchase.totalPrice }}</p> -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  

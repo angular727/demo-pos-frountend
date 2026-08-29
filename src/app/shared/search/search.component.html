@@ -1,0 +1,56 @@
+<div class="container-fluid">
+
+  <div class="row my-2 ">
+              
+      <!-- <div class="col-md-5 mb-1">
+        <input id="property"  type="search" (change)="onInputClear($event)" class="form-control shadow-sm" [(ngModel)]="value"  placeholder="{{placeholder}} ">
+      </div> -->
+      
+      <ng-container *ngIf="multi">
+        <form [formGroup]="myForm" (submit)="onSubmit()">
+          <div class="row">
+        <div *ngFor="let field of arrayObj"  [ngClass]="field.className ? field.className : 'col-sm-3' ">
+            <div *ngIf="field.searchable">
+       
+              <ng-select
+
+           placeholder="{{field.label}}" 
+         
+              id="searchByName"
+              [items]="options"
+              (change)="onSelect($event,field.name)"
+              [bindLabel]="field.name"
+              [bindValue]="field.name"  
+              
+               [formControlName]="field.name"
+          
+              (search)="onSearch($event,field.name )"
+              
+              required
+            >
+            </ng-select>
+            </div>
+            <div *ngIf="!field.searchable">
+              <input class="form-control shadow-sm" type="{{ field.type }}" placeholder="{{ field.label }}" [formControlName]="field.name" /></div>
+    
+        </div>
+        <div class="col-sm-3 align-middle mb-2">
+          
+          <!-- <span *ngIf="searchLoader" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>  -->
+          <button  type="submit" class="btn btn-sm btn-outline-secondary me-3">  <i  class="bi bi-search"></i></button>
+          <!-- <button type="Reset"  (click)="onInputClear($event)"  class="btn btn-sm btn-outline-secondary"> reset</button> -->
+        </div>
+      </div>
+  
+      </form>
+    </ng-container>
+      <!-- <div  class="col-1 mb-1">
+          <button (click)="getSerchResult()" class="btn btn-outline-primary" type="button">
+            
+        </button> -->
+      <!-- </div> -->
+      
+      </div>
+    </div>
+  
+  

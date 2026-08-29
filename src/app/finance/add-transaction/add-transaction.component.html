@@ -1,0 +1,192 @@
+<div class="container">
+  <div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h3 class="fw-bold mt-2 text-center">{{message?._id ? 'Update Payment' : 'Add Payment'}}</h3>
+    </div>
+  </div>
+  <hr>
+
+  <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()" class="needs-validation">
+    <!-- Step 1: Payment Category Selection -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="form-group mb-3">
+          <label class="form-label fw-bold">Select Account Type</label>
+          <select id="reason" class="form-control shadow-sm" formControlName="reason" (change)="onReasonSelect()">
+            <option value="" disabled selected>Select account type...</option>
+            <option value="customerTransaction">Customer</option>
+            <option value="supplierTransaction">Supplier</option>
+            <option value="expenseTransaction">Expense</option>
+            <option value="accountTransaction">Other Accounts</option>
+            <option value="customerOpeningBalance">Customer Opening Balance</option>
+            <option value="supplierOpeningBalance">Supplier Opening Balance</option>
+          </select>
+          <div *ngIf="transactionForm.get('reason').invalid && 
+                      (transactionForm.get('reason').dirty || transactionForm.get('reason').touched)" 
+               class="text-danger small">
+            <div *ngIf="transactionForm.get('reason').errors?.['required']">
+              Account type is required
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Transaction Type Selection (shown only after category selection) -->
+    <div class="card mb-4" *ngIf="transactionForm.get('reason').value">
+      <div class="card-body">
+        <div class="d-flex gap-3">
+          <div class="form-check flex-fill">
+            <input class="form-check-input" type="radio" id="credit" value="credit" 
+                   formControlName="type" (change)="onTransactionTypeChange()">
+            <label class="form-check-label py-2 px-3 border rounded w-100 border-2"
+                   [ngClass]="{'border-success': transactionForm.get('type').value === 'credit', 
+                               'border-secondary': transactionForm.get('type').value !== 'credit'}"
+                   for="credit">
+              <div class="d-flex align-items-center">
+                <i class="bi bi-arrow-down-circle text-success fs-4 me-2"></i>
+                <div>
+                  <div class="fw-bold mb-0">💰 Cash Received</div>
+                  <small class="text-muted">Money received (e.g., customer payments)</small>
+                </div>
+              </div>
+            </label>
+          </div>
+          <div class="form-check flex-fill">
+            <input class="form-check-input" type="radio" id="debit" value="debit" 
+                   formControlName="type" (change)="onTransactionTypeChange()">
+            <label class="form-check-label py-2 px-3 border rounded w-100 border-2"
+                   [ngClass]="{'border-danger': transactionForm.get('type').value === 'debit', 
+                               'border-secondary': transactionForm.get('type').value !== 'debit'}"
+                   for="debit">
+              <div class="d-flex align-items-center">
+                <i class="bi bi-arrow-up-circle text-danger fs-4 me-2"></i>
+                <div>
+                  <div class="fw-bold mb-0">📤 Cash Payment</div>
+                  <small class="text-muted">Money paid (e.g., to suppliers or expenses)</small>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Transaction Details (shown only after type selection) -->
+    <div class="card mb-4" *ngIf="transactionForm.get('type').value">
+      <div class="card-body">
+        <!-- Search Entity -->
+        <div class="form-group mb-3">
+          <label class="form-label">Search {{ getSearchLabel() }}</label>
+          <ng-select
+            [placeholder]="'Search ' + getSearchLabel()"
+            [items]="options"
+            (change)="onProductSelect($event)"
+            [bindLabel]="bindLabel"
+            formControlName="reasonId"
+            (search)="onSearch($event)"
+            required>
+          </ng-select>
+          <div *ngIf="transactionForm.get('reasonId').invalid && 
+                      (transactionForm.get('reasonId').dirty || transactionForm.get('reasonId').touched)" 
+               class="text-danger small">
+            <div *ngIf="transactionForm.get('reasonId').errors?.['required']">
+              {{ getSearchLabel() }} is required
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- Amount -->
+          <div class="col-md-6">
+            <div class="form-group mb-3">
+              <label class="form-label">Amount</label>
+              <div class="input-group">
+                <span class="input-group-text text-muted">Rs</span>
+                <input type="number" class="form-control" formControlName="amount"
+                       [placeholder]="'amount'">
+              </div>
+              <div *ngIf="transactionForm.get('amount').invalid && 
+                          (transactionForm.get('amount').dirty || transactionForm.get('amount').touched)" 
+                   class="text-danger small">
+                <div *ngIf="transactionForm.get('amount').errors?.['required']">
+                  Amount is required
+                </div>
+                <div *ngIf="transactionForm.get('amount').errors?.['min']">
+                  Amount must be greater than or equal to 0
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="col-md-6">
+            <div class="form-group mb-3">
+              <label class="form-label">Payment Method</label>
+              <select id="paymentMethod" class="form-select shadow-sm" formControlName="paymentMethod">
+                <option value="" disabled selected>Select Method</option>
+                <option *ngFor="let payment of paymentAccounts" [ngValue]="payment">
+                  {{payment.accountTitle}}
+                </option>
+              </select>
+              <div *ngIf="transactionForm.get('paymentMethod').invalid && 
+                          (transactionForm.get('paymentMethod').dirty || transactionForm.get('paymentMethod').touched)" 
+                   class="text-danger small">
+                <div *ngIf="transactionForm.get('paymentMethod').errors?.['required']">
+                  Payment method is required
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Details -->
+          <div class="col-md-6">
+            <div class="form-group mb-3">
+              <label class="form-label">Payment Reference</label>
+              <input type="text" class="form-control shadow-sm" formControlName="paymentDetails"
+                     placeholder="Check/Transaction ID">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group mb-2">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-control shadow-sm" formControlName="transactionDate"
+                     placeholder="date">
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group mb-3">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control shadow-sm" formControlName="description"
+                    placeholder="Add any additional notes or description"
+                    rows="3"></textarea>
+        </div>
+
+        <!-- Date -->
+  <!-- <input 
+  type="date" 
+  class="form-control shadow-sm" 
+  formControlName="transactionDate" 
+  [min]="minDate"> -->
+
+
+
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="text-end my-3">
+      <button type="button" class="btn btn-secondary me-2" (click)="closeModal()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" 
+              [disabled]="transactionForm.invalid || isSubmitting">
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+        Submit Transaction
+      </button>
+    </div>
+  </form>
+</div>

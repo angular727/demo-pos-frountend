@@ -1,0 +1,104 @@
+<div class="container py-4">
+    <h2>Purchase Return</h2>
+  
+    <form [formGroup]="returnForm" (ngSubmit)="submitReturn()">
+      <!-- Select Purchase Section -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">Select Purchase</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <label for="purchaseRef" class="form-label">
+                Purchase Invoice <span class="text-danger">*</span>
+              </label>
+              <ng-select
+                [items]="purchases"
+                bindLabel="invoiceNo"
+                placeholder="Search by Invoice No"
+                formControlName="purchaseRef"
+                (change)="onPurchaseSelect($event)"
+                [clearable]="false"
+                [appendTo]="'body'"
+              ></ng-select>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Purchase Details and Return Items Section -->
+      <div class="card shadow-sm mb-4" *ngIf="selectedPurchase">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">Purchase Details</h5>
+        </div>
+        <div class="card-body">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity Purchased</th>
+                <th>Return Quantity</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="returnItems">
+              <tr *ngFor="let item of returnItems.controls; let i = index" [formGroupName]="i">
+                <td>{{ item.get('productRef').value.name }}</td>
+                <td>{{ item.get('totalUnits').value }}</td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    formControlName="returnQuantity"
+                    min="0"
+                    [max]="item.get('totalUnits').value"
+                    placeholder="Enter return qty"
+                  />
+                  <div
+                    *ngIf="item.get('returnQuantity').invalid && item.get('returnQuantity').touched"
+                    class="text-danger small"
+                  >
+                    Must be between 0 and {{ item.get('totalUnits').value }}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+  
+      <!-- Return Reason Section -->
+      <div class="card shadow-sm mb-4">
+        <div class="card shadow-sm mb-4" *ngIf="hasReturnItems()">
+            <div class="card-header bg-primary text-white">
+              <h5 class="card-title mb-0">Return Summary</h5>
+            </div>
+            <div class="card-body">
+              <p>Total Return Pricing (after discount): {{ calculateTotalReturnPricing(returnItems.value) | number:'1.2-2' }}</p>
+            </div>
+          </div>
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">Return Reason</h5>
+        </div>
+        <div class="card-body">
+          <textarea
+            class="form-control"
+            formControlName="reason"
+            rows="3"
+            placeholder="Enter reason for return (optional)"
+          ></textarea>
+        </div>
+      </div>
+  
+      <!-- Action Buttons -->
+      <div class="d-flex justify-content-end gap-2">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!returnForm.valid || !hasReturnItems()"
+        >
+          Submit Return
+        </button>
+      </div>
+    </form>
+  </div>

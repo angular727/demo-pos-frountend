@@ -1,0 +1,294 @@
+
+<!-- transaction-summary.component.html -->
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <h2 class="mb-4">
+        <i class="fas fa-chart-line me-2"></i>
+        Transaction Summary & Analysis
+      </h2>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0">
+        <i class="fas fa-filter me-2"></i>
+        Filters
+      </h5>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="filterForm" (ngSubmit)="onFilterChange()">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input
+              type="date"
+              id="startDate"
+              class="form-control"
+              formControlName="startDate"
+              (change)="onFilterChange()"
+            />
+          </div>
+          <div class="col-md-3">
+            <label for="endDate" class="form-label">End Date</label>
+            <input
+              type="date"
+              id="endDate"
+              class="form-control"
+              formControlName="endDate"
+              (change)="onFilterChange()"
+            />
+          </div>
+          <div class="col-md-4">
+            <label for="reason" class="form-label">Transaction Reason</label>
+            <select
+              id="reason"
+              class="form-select"
+              formControlName="reason"
+              (change)="onFilterChange()"
+            >
+              <option value="">All Reasons</option>
+              <option *ngFor="let reason of availableReasons" [value]="reason">
+                {{ friendlyNames[reason] || reason }}
+              </option>
+            </select>
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button
+              type="button"
+              class="btn btn-outline-secondary w-100"
+              (click)="clearFilters()"
+            >
+              <i class="fas fa-times me-1"></i>
+              Clear
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3 text-muted">Loading transaction summary...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    {{ error }}
+  </div>
+
+  <!-- Summary Data -->
+  <div *ngIf="summaryData && !loading">
+    <!-- Overall Summary Cards -->
+    <div class="row mb-4">
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <h6 class="card-title mb-1">Total Cash In</h6>
+                <h4 class="mb-0">{{ (summaryData.summary.totalCashIn) }}</h4>
+              </div>
+              <div class="align-self-center">
+                <i class="fas fa-arrow-up fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-danger text-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <h6 class="card-title mb-1">Total Cash Out</h6>
+                <h4 class="mb-0">{{ (summaryData.summary.totalCashOut) }}</h4>
+              </div>
+              <div class="align-self-center">
+                <i class="fas fa-arrow-down fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card" [ngClass]="summaryData.summary.profitLoss >= 0 ? 'bg-primary text-white' : 'bg-warning text-dark'">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <h6 class="card-title mb-1">Current Balance</h6>
+                <h4 class="mb-0">{{ Math.abs(summaryData.summary.profitLoss)}}</h4>
+              </div>
+              <div class="align-self-center">
+                <i [class]="summaryData.summary.profitLoss >= 0 ? 'fas fa-trending-up fa-2x opacity-75' : 'fas fa-trending-down fa-2x opacity-75'"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between">
+              <div>
+                <h6 class="card-title mb-1">Total Transactions</h6>
+                <h4 class="mb-0">{{ summaryData.summary.totalTransactions }}</h4>
+              </div>
+              <div class="align-self-center">
+                <i class="fas fa-list fa-2x opacity-75"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Period Information -->
+    <div class="card mb-4" *ngIf="summaryData.dateRange.startDate || summaryData.dateRange.endDate">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <strong>Period:</strong>
+            <span *ngIf="summaryData.dateRange.startDate">
+              {{ formatDate(summaryData.dateRange.startDate) }}
+            </span>
+            <span *ngIf="!summaryData.dateRange.startDate">Beginning</span>
+            <span> to </span>
+            <span *ngIf="summaryData.dateRange.endDate">
+              {{ formatDate(summaryData.dateRange.endDate) }}
+            </span>
+            <span *ngIf="!summaryData.dateRange.endDate">Present</span>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <small class="text-muted">
+              Generated on: {{ formatDate(summaryData.generatedAt) }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reason Breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="fas fa-list-ul me-2"></i>
+          Breakdown by Transaction Reason
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Reason</th>
+                <th class="text-end">Debit (Cash Out)</th>
+                <th class="text-end">Credit (Cash In)</th>
+                <th class="text-end">Net Amount</th>
+                <th class="text-center">Transactions</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let breakdown of summaryData.reasonBreakdown">
+                <td>
+                  <strong>{{friendlyNames[breakdown.reason ]  || 'No Reason' }}</strong>
+                </td>
+                <td class="text-end text-danger">
+                  {{ (breakdown.totalDebit) }}
+                </td>
+                <td class="text-end text-success">
+                  {{ (breakdown.totalCredit) }}
+                </td>
+                <td class="text-end" [ngClass]="breakdown.netAmount >= 0 ? 'text-success' : 'text-danger'">
+                  <strong>{{ (breakdown.netAmount) }}</strong>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-primary">{{ breakdown.transactionCount }}</span>
+                </td>
+                <td class="text-center">
+                  <button
+                    class="btn btn-sm btn-outline-info"
+                    (click)="toggleReasonDetails(breakdown.reason)"
+                  >
+                    <i [class]="expandedReasons[breakdown.reason] ? 'fas fa-chevron-up' : 'fas fa-chevron-down'">
+                    <span *ngIf="expandedReasons[breakdown.reason]">-</span>  <span *ngIf="!expandedReasons[breakdown.reason]">+</span>  
+                    </i>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Expanded Details -->
+              <tr *ngFor="let breakdown of summaryData.reasonBreakdown" 
+                  [ngClass]="{'d-none': !expandedReasons[breakdown.reason]}">
+                <td colspan="6" class="p-0">
+                  <div class="collapse" [ngClass]="{'show': expandedReasons[breakdown.reason]}">
+                    <div class="card m-3">
+                      <div class="card-header">
+                        <h6 class="mb-0">{{ breakdown.reason }} - Transaction Details</h6>
+                      </div>
+                      <div class="card-body">
+                        <div class="table-responsive">
+                          <table class="table table-sm">
+                            <thead>
+                              <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Entity</th>
+                                <th class="text-end">Debit</th>
+                                <th class="text-end">Credit</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let transaction of breakdown.transactions">
+                                <td>{{ formatDate(transaction.transactionDate)}}</td>
+                                <td>{{ transaction.description || '-' }}</td>
+                                <td>
+                                  {{ transaction.entityName || '-' }}
+                                  <small class="text-muted d-block">{{ transaction.entityType }}</small>
+                                </td>
+                                <td class="text-end">
+                                  <span *ngIf="transaction.debit > 0" class="text-danger">
+                                    {{ (transaction.debit) }}
+                                  </span>
+                                  <span *ngIf="transaction.debit === 0">-</span>
+                                </td>
+                                <td class="text-end">
+                                  <span *ngIf="transaction.credit > 0" class="text-success">
+                                    {{ (transaction.credit) }}
+                                  </span>
+                                  <span *ngIf="transaction.credit === 0">-</span>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Data Message -->
+    <div *ngIf="summaryData.reasonBreakdown.length === 0" class="text-center py-5">
+      <i class="fas fa-search fa-3x text-muted mb-3"></i>
+      <h5 class="text-muted">No transactions found</h5>
+      <p class="text-muted">Try adjusting your date range or removing filters.</p>
+    </div>
+  </div>
+</div>

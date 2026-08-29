@@ -1,0 +1,110 @@
+<div class="row me-2 mt-2">
+    <div class="text-end">
+      <button class="btn btn-close" (click)="closeModal()"></button>
+      <h4 class="card-title text-center fw-bold mb-2">{{ message }}</h4>
+    </div>
+  </div>
+  
+  <div class="card">
+    <div class="card-body">
+      <form [formGroup]="courierForm" (ngSubmit)="onSubmit()">
+  
+  
+        <div class="row">
+          <div class="form-group mb-3 col-md-6">
+            <label for="c_Name">Customer Name</label>
+            <input type="text" class="form-control shadow-sm" id="c_Name" formControlName="c_Name" required placeholder="Customer Name" readonly>
+            <div *ngIf="courierForm.get('c_Name').invalid && courierForm.get('c_Name').touched" class="text-danger">
+              Customer Name is required
+            </div>
+          </div>
+  
+          <div class="mb-3 col-md-6">
+            <label for="searchID" class="text muted"> Search by Sale Id</label>
+            <ng-select
+              [items]="options"
+              (change)="onProductSelect($event)"
+              bindLabel="orderNo"
+              formControlName="orderNo"
+              id="searchID"
+              placeholder="Search by ID"
+              (search)="onSearch($event, true)"
+              [readonly]="editMode"
+              required
+            >
+            </ng-select>
+            <div *ngIf="courierForm.get('orderNo').invalid && courierForm.get('orderNo').touched" class="text-danger">
+              Product ID is required
+            </div>
+          </div>
+        </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+        <div class="row">
+          <div class="form-group mb-3 col-md-6">
+            <label for="trackingNo">Tracking No</label>
+            <input type="text" class="form-control shadow-sm" id="trackingNo" formControlName="trackingNo" required placeholder="trackingNo">
+            <div *ngIf="courierForm.get('trackingNo').invalid && courierForm.get('trackingNo').touched" class="text-danger">
+              Tracking No is required
+            </div>
+          </div>
+          <div class="form-group mb-3 col-md-6">
+            <label for="shipingCompany">Shipping Company</label>
+            <input type="text" class="form-control shadow-sm" id="shipingCompany" formControlName="shipingCompany" required placeholder="Shipping Company">
+            <div *ngIf="courierForm.get('shipingCompany').invalid && courierForm.get('shipingCompany').touched" class="text-danger">
+              Shipping Company is required
+            </div>
+          </div>
+        </div>
+  
+  
+  
+  
+  
+  
+  
+        <div class="row">
+          <div class="form-group mb-3 col-md-6">
+          <label for="estimatedCharges">Estimated Charges</label>
+          <input type="text" class="form-control shadow-sm" id="estimatedCharges" formControlName="estimatedCharges" required placeholder="Estimated Charges">
+          <div *ngIf="courierForm.get('estimatedCharges').invalid && courierForm.get('estimatedCharges').touched" class="text-danger">
+            Estimated Charges is required
+          </div>
+        </div>
+  
+         <div class="form-group mb-3 col-md-6">
+          <label for="status">Status</label>
+          <select class="form-select shadow-sm" formControlName="status">
+            <option value="Pending">Pending</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+          <div *ngIf="courierForm.get('status').invalid && courierForm.get('status').touched" class="text-danger">
+            Please select a status.
+          </div>
+        </div>
+    
+        </div>
+  
+         <div class="form-group mb-3">
+          <label for="detail">Detail</label>
+          <textarea class="form-control shadow-sm" id="detail" formControlName="detail" required placeholder="Detail"></textarea>
+          <div *ngIf="courierForm.get('detail').invalid && courierForm.get('detail').touched" class="text-danger">
+            Detail is required
+          </div>
+        </div>
+  
+        <div class="text-end my-2">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="courierForm.invalid">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  

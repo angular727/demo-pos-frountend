@@ -1,0 +1,19 @@
+<div class="input-group">
+    <input
+      [id]="fieldName"
+      class="form-control"
+      placeholder="dd-mmm-yy"
+      name="dp"
+      (dateSelect)="onDateChange()"
+      [(ngModel)]="dateValue"
+      ngbDatepicker
+      #d="ngbDatepicker"
+      (click)="d.toggle()"
+      readonly
+    />
+    <div class="input-group-append">
+      <button class="btn btn-outline-secondary" (click)="d.toggle()" type="button">
+        <i class="bi bi-calendar3"></i>
+      </button>
+    </div>
+  </div>

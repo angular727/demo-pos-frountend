@@ -1,0 +1,137 @@
+<!-- stock-adjustment.component.html -->
+<div class="container py-4">
+  <div class="card shadow-lg border-0">
+    <!-- Header with Gradient -->
+    <div class="card-header gradient-header">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-box-seam text-white"></i>
+        <h3 class="mb-0 text-white">Stock Adjustment</h3>
+      </div>
+    </div>
+
+    <div class="card-body p-4">
+      <!-- Product Information Card -->
+      <div class="info-card mb-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="product-info">
+              <label class="info-label">Product Name</label>
+              <p class="info-value mb-0">{{inventory.productName}}</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="product-info">
+              <label class="info-label">Batch Number</label>
+              <p class="info-value mb-0">{{inventory.batchNumber}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Stock Alert -->
+      <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-arrow-down-up"></i>
+        <div>
+          Current Stock Level: <strong>{{finalInventory || 0}}</strong> units
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="adjustmentForm" (ngSubmit)="onSubmit()" class="needs-validation">
+        <div class="row g-4">
+          <!-- Adjustment Type -->
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="adjustmentType" class="form-label">
+                <i class="bi bi-gear-fill text-primary me-1"></i>
+                Adjustment Type
+              </label>
+              <select 
+                class="form-select form-select-lg" 
+                id="adjustmentType" 
+                formControlName="adjustmentType"
+                [class.is-invalid]="adjustmentForm.get('adjustmentType')?.invalid && adjustmentForm.get('adjustmentType')?.touched"
+              >
+                <option value="" disabled>Select Type</option>
+                <option *ngFor="let type of adjustmentTypes" [value]="type.id">
+                  {{type.name}}
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="adjustmentForm.get('adjustmentType')?.touched && adjustmentForm.get('adjustmentType')?.invalid">
+                Please select an adjustment type
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="quantity" class="form-label">
+                <i class="bi bi-123 text-primary me-1"></i>
+                Quantity
+              </label>
+              <div class="input-group input-group-lg">
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="quantity" 
+                  formControlName="quantity"
+                  [class.is-invalid]="adjustmentForm.get('quantity')?.invalid && adjustmentForm.get('quantity')?.touched"
+                  [min]="adjustmentForm.get('adjustmentType')?.value === 'correction' ? null : 1"
+                >
+                <span class="input-group-text">units</span>
+              </div>
+              <small class="text-muted" *ngIf="adjustmentForm.get('adjustmentType')?.value === 'correction'">
+                Use positive numbers to reduce stock, negative to add stock
+              </small>
+              <div class="invalid-feedback" *ngIf="adjustmentForm.get('quantity')?.touched && adjustmentForm.get('quantity')?.invalid">
+                Please enter a valid quantity
+              </div>
+            </div>
+          </div>
+
+          <!-- Reason -->
+          <div class="col-12">
+            <div class="form-group">
+              <label for="reason" class="form-label">
+                <i class="bi bi-chat-left-text-fill text-primary me-1"></i>
+                Reason for Adjustment
+              </label>
+              <textarea 
+                class="form-control" 
+                id="reason" 
+                formControlName="reason" 
+                rows="4"
+                placeholder="Please provide a detailed reason for this stock adjustment..."
+                [class.is-invalid]="adjustmentForm.get('reason')?.invalid && adjustmentForm.get('reason')?.touched"
+              ></textarea>
+              <div class="invalid-feedback" *ngIf="adjustmentForm.get('reason')?.touched && adjustmentForm.get('reason')?.invalid">
+                Please provide a reason for the adjustment
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-3 mt-4">
+          <button 
+            type="submit" 
+            class="btn btn-primary btn-lg flex-grow-1"
+            [disabled]="!adjustmentForm.valid"
+          >
+            <i class="bi bi-check2-circle me-2"></i>
+            Submit Adjustment
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary btn-lg flex-grow-1"
+            (click)="resetForm()"
+          >
+            <i class="bi bi-arrow-counterclockwise me-2"></i>
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

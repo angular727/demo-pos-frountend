@@ -1,0 +1,25 @@
+:host {
+    display: block;
+  }
+  
+  .input-group {
+    position: relative;
+  }
+  
+  .form-control {
+    padding-right: 40px;
+  }
+  
+  .input-group-append {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+  }
+  
+  .input-group-append button {
+    height: 100%;
+    border: none;
+    background: transparent;
+  }

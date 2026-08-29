@@ -1,0 +1,58 @@
+<div class="container">
+<div class="card" *ngIf="expense">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">{{ expense.name }}</h5>
+    </div>
+    <div class="card-body" >
+      <div class="row">
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label class="fw-bold">Amount:</label>
+            <p class="mb-1">{{ expense.amount | currency }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold">Description:</label>
+            <p class="mb-1">{{ expense.description }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold">Expense By:</label>
+            <p class="mb-1">{{ expense.expenseBy }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold">Category:</label>
+            <p class="mb-1">{{ expense.expenseCategoryRef.name }}</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label class="fw-bold">Date:</label>
+            <p class="mb-1">{{ expense.date | date:'mediumDate' }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold">Payment Method:</label>
+            <p class="mb-1">{{ expense.paymentMethod.accountTitle }} ({{ expense.paymentMethod.accountType }})</p>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold">Payment Made By:</label>
+            <p class="mb-1">{{ expense.paymentMadeBy || 'Not specified' }}</p>
+          </div>
+          <div class="mb-3">
+            <label class="fw-bold">Created:</label>
+            <p class="mb-1">{{ expense.createdAt | date:'medium' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" *ngIf="!expense">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Loading...</h5>
+    </div>
+    <div class="position-relative">
+        <div  class="loader-overlay">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+    </div>
+    </div>

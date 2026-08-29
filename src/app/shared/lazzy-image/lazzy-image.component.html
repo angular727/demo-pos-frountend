@@ -1,0 +1,14 @@
+<div class="image-container">
+    <img
+      
+      [src]="imageObject"
+      [alt]=" imageObject || 'Image'"
+      class="table-image"
+      loading="lazy"
+      (load)="onImageLoad()"
+      (error)="onImageError()"
+      [ngStyle]="styles"
+      [class.loading]="!isLoaded"
+      (click)="openImagePreview(imageObject)"
+    />
+  </div>

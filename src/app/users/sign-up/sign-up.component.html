@@ -1,0 +1,183 @@
+<div class="container" *ngIf="shouldRender">
+  <div class="row justify-content-center my-5">
+    <div class="col-md-8 col-12">
+      <div class="card ">
+        <div class="card-header">
+          <h4>Signup <span *ngIf="accountId">Customer</span></h4>
+          <!-- <button class="btn btn-close" (click)="closeModal()">close</button> -->
+        </div>
+        <div class="card-body">
+          <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="name" class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="name" placeholder="Full Name" formControlName="name">
+              <span class="text-danger"
+                *ngIf="signUpForm.controls['name'].hasError('minlength') && signUpForm.controls['name'].touched">
+                minLength 2 chracter
+              </span>
+              <span class="text-danger"
+                *ngIf="signUpForm.controls['name'].hasError('maxlength') && signUpForm.controls['name'].touched">
+                maxLength 25 chracter
+              </span>
+              <span class="text-danger mx-2"
+                *ngIf=" signUpForm.controls['name'].touched  && signUpForm.controls['name'].hasError('required')">
+                Name is required
+              </span>
+            </div>
+            <div class="mb-3">
+              <label for="username" class="form-label">User Name</label>
+              <input type="text" class="form-control" id="username" placeholder="Enter username"
+                formControlName="username">
+              <span class="text-danger"
+                *ngIf="signUpForm.controls['username'].hasError('minlength') && signUpForm.controls['username'].touched">
+                minLength 5 chracter
+              </span>
+              <span class="text-danger"
+                *ngIf="signUpForm.controls['username'].hasError('maxlength') && signUpForm.controls['username'].touched">
+                maxLength 25 chracter
+              </span>
+              <span class="text-danger mx-2"
+                *ngIf=" signUpForm.controls['username'].touched  && signUpForm.controls['username'].hasError('required')">
+                Username is required
+              </span>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label"> Email </label>
+              <input type="email" class="form-control" id="email" placeholder="email" formControlName="email">
+              <span class="text-danger mx-2"
+                *ngIf=" signUpForm.controls['email'].touched  && signUpForm.controls['email'].hasError('required')">
+                Email is required
+              </span>
+            </div>
+            <div class="mb-3">
+              <label for="phone" class="form-label"> Phone </label>
+              <input type="tel" class="form-control" id="phone" placeholder="phone" formControlName="phone">
+              <span class="text-danger mx-2"
+                *ngIf=" signUpForm.controls['phone'].touched  && signUpForm.controls['phone'].hasError('required')">
+                Phone number is required
+              </span>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label"> Role </label>
+              <select class="form-select" aria-label="Default select example" formControlName="role">
+                <option selected hidden>Open this select menu</option>
+                <option value="admin" [disabled]="this.accountId">POS user</option>
+                <option value="admin" >Customer</option>
+                <option value="admin" [disabled]="this.accountId"> Technician</option>
+              </select>
+            </div>
+
+            <!-- <div class="mb-3">
+              <label for="cws" class="form-label"> CWS </label>
+              <select class="form-select" aria-label="Default select example" formControlName="cws">
+                <option selected hidden>Select CWS</option>
+                <option value="fnaRyk">FNA RYK</option>
+                <option value="fnaHyd">FNA HYD</option>
+                <option value="fnaKhi">FNA KHI</option>
+                <option value="fnaMultan">FNA MULTAN</option>
+              </select>
+            </div> -->
+
+
+              <div class="form-group position-relative mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input  [type]="passwordFieldType"  class="form-control" id="password" placeholder="Enter password"
+                  formControlName="password">
+                  <i 
+                  class="bi" 
+                  [ngClass]="passwordFieldType === 'password' ? 'bi-eye' : 'bi-eye-slash'" 
+                  (click)="togglePasswordVisibility('password')"
+                  style="position: absolute; right: 10px; top: 40px; cursor: pointer;">
+                </i>
+                <span class="text-danger"
+                  *ngIf="signUpForm.controls['password'].hasError('minlength') && signUpForm.controls['password'].touched">
+                  minLength 6 chracter
+                </span>
+                <span class="text-danger"
+                  *ngIf="signUpForm.controls['password'].hasError('maxlength') && signUpForm.controls['password'].touched">
+                  maxLength 25 chracter
+                </span>
+                <span class="text-danger mx-2"
+                  *ngIf=" signUpForm.controls['password'].touched  && signUpForm.controls['password'].hasError('required')">
+                  Password is required
+                </span>
+              </div>
+              <div class="form-group position-relative mb-3">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input [type]="passwordFieldConfirmType" class="form-control" id="confirmPassword" placeholder="Enter password"
+                  formControlName="confirmPassword" >
+                  <i 
+                  class="bi" 
+                  [ngClass]="passwordFieldConfirmType === 'password' ? 'bi-eye' : 'bi-eye-slash'" 
+                  (click)="togglePasswordVisibility( 'confirmPassword')"
+                  style="position: absolute; right: 10px; top: 40px; cursor: pointer;">
+                </i>
+                <span class="text-danger"
+                  *ngIf="signUpForm.controls['confirmPassword'].hasError('minlength') && signUpForm.controls['confirmPassword'].touched">
+                  minLength 6 chracter
+                </span>
+                <span class="text-danger"
+                  *ngIf="signUpForm.controls['confirmPassword'].hasError('maxlength') && signUpForm.controls['confirmPassword'].touched">
+                  maxLength 25 chracter
+                </span>
+                <span class="text-danger mx-2"
+                  *ngIf=" signUpForm.controls['confirmPassword'].touched  && signUpForm.controls['confirmPassword'].hasError('required')">
+                  Password is required
+                </span>
+                <div class="text-danger mx-2" *ngIf="!(signUpForm.controls['confirmPassword'].hasError('required')) && signUpForm.errors?.notMatching && signUpForm.get('confirmPassword')?.touched">
+                  Passwords do not match.
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-auto mb-3">
+                  <button type="submit" class="btn btn-primary" [disabled]="signUpForm.invalid">SignUp</button>
+                </div>
+                <!-- <div class="col-auto mb-3 ms-auto">
+                  <button type="button" class="btn btn-primary" routerLink="/login">Login</button>
+                </div> -->
+
+              </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<!-- <app-user-list></app-user-list> -->
+
+
+<!-- <div class="container  shadow mt-3 p-3">
+  <h3 class="mb-3">Account List</h3>
+
+<div class="table-responsive mx-1">
+  <table class="table table-hover table-bordered table-sm">
+    <thead>
+      <tr >
+        <th>NO#</th>
+        <th>Name</th>
+        <th>User Name</th>
+    
+        
+      
+     
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="align-middle" *ngFor="let user of user let i = index ">
+        <td>{{i+1}}</td>
+        <td>{{user.name}}</td>
+        <td>{{user.username}}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</div> -->
+
+<button class="btn btn-secondary my-3" (click)="changeUserRole()">update User</button>

@@ -1,0 +1,142 @@
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-12">
+            <div class="card shadow-lg border-0 rounded-3">
+                <!-- Header -->
+                <div class="card-header bg-primary bg-gradient text-white d-flex justify-content-between align-items-center py-3">
+                    <h4 class="mb-0 fw-bold">Customer Profile</h4>
+                    <button class="btn-close btn-close-white" (click)="closeModal()"></button>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- Customer Header Section -->
+                    <div class="text-center mb-4">
+                        <h3 class="card-title mb-2">{{ customer.name }}</h3>
+                        <span class="badge bg-secondary mb-2">{{ customer.type }}</span>
+                        <p class="text-muted mb-0">{{ customer.businessName }}</p>
+                    </div>
+
+                    <!-- Main Information Grid -->
+                    <div class="row g-4">
+                        <!-- Personal Information Card -->
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3 text-primary">Personal Information</h5>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Owner Name</label>
+                                        <p class="mb-2 fw-medium">{{ customer.ownerName }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Email</label>
+                                        <p class="mb-2 fw-medium">{{ customer.email }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Phone</label>
+                                        <p class="mb-2 fw-medium">{{ customer.phone }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">City</label>
+                                        <p class="mb-0 fw-medium">{{ customer.city }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Address & Contact Card -->
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3 text-primary">Address & Contact</h5>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Full Address</label>
+                                        <p class="mb-2 fw-medium">{{ customer.address }}, {{ customer.address1 }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">WhatsApp</label>
+                                        <p class="mb-2">
+                                            <a *ngIf="customer.whatsapp" 
+                                               href="https://wa.me/{{ customer.whatsapp }}" 
+                                               class="text-decoration-none text-primary fw-medium">
+                                                {{ customer.whatsapp }}
+                                                <i class="bi bi-whatsapp ms-1"></i>
+                                            </a>
+                                        </p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Page Link</label>
+                                        <p class="mb-0">
+                                            <a href="{{ customer.pageLink }}" 
+                                               class="text-decoration-none text-primary fw-medium" 
+                                               target="_blank">
+                                                {{ customer.pageLink }}
+                                                <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                            </a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Information Card -->
+                        <div class="col-12">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3 text-primary">Financial Overview</h5>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                                <label class="text-muted small d-block">Opening Balance</label>
+                                                <span class="fw-bold fs-5">{{ customer.openingBalance }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3" >
+                                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                                <label class="text-muted small d-block">Total Debit</label>
+                                                <span class="fw-bold fs-5 text-danger">{{ totalBalance.totalDebit }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3" >
+                                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                                <label class="text-muted small d-block">Total Credit</label>
+                                                <span class="fw-bold fs-5 text-success">{{ totalBalance.totalCredit }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3" >
+                                            <div class="p-3 bg-white rounded-3 shadow-sm">
+                                                <label class="text-muted small d-block">Current Balance</label>
+                                                <span class="fw-bold fs-5" [ngClass]="{'text-success': totalBalance.balance >= 0, 'text-danger': totalBalance.balance < 0}">
+                                                    {{ totalBalance.balance }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information Card -->
+                        <div class="col-12">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3 text-primary">Additional Information</h5>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="text-muted small">Referred By</label>
+                                            <p class="fw-medium mb-0">{{ customer.referredBy || 'N/A' }}</p>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="text-muted small">Created Date</label>
+                                            <p class="fw-medium mb-0">{{ customer.createdAt | date:'MMM dd, yyyy' }}</p>
+                                        </div>
+                                      
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

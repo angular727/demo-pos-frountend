@@ -1,0 +1,20 @@
+export const environment = {
+  production: true,
+  baseURL: 'https://ilahi-bakhsh-6ed5d9a17a3e.herokuapp.com/pos/', 
+ 
+  firebase: {
+  //    apiKey: "AIzaSyAYVxp-iFLCBULPIHvDP-P4O5JhX5MvRu4",
+  // authDomain: "alfalahdental-3e8bc.firebaseapp.com",
+  // databaseURL: "https://alfalahdental-3e8bc-default-rtdb.firebaseio.com",
+  // projectId: "alfalahdental-3e8bc",
+  // storageBucket: "alfalahdental-3e8bc.appspot.com",
+  // messagingSenderId: "247787175371",
+  // appId: "1:247787175371:web:b0c34ff7e68c1e11194a4e"
+  apiKey: "AIzaSyDkVZSuW5ZjdbrXWeYbjNWlmNwPnx4Li08",
+  authDomain: "eb-store-189a5.firebaseapp.com",
+  projectId: "eb-store-189a5",
+  storageBucket: "eb-store-189a5.firebasestorage.app",
+  messagingSenderId: "1043844041539",
+  appId: "1:1043844041539:web:f36555f980f427c64d3df6"
+  },
+};

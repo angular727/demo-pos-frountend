@@ -1,0 +1,113 @@
+<div class="container-fluid py-4 bg-light min-vh-100">
+  
+  <!-- Header: Inputs -->
+  <div class="card shadow-sm border-0 mb-4 rounded-3">
+    <div class="card-body p-4 text-dark">
+      <div class="row g-3 align-items-end">
+        
+        <!-- productId Input Group -->
+        <div class="col-md-4">
+          <label class="form-label fw-bold text-primary small">
+            <i class="bi bi-search me-1"></i> Product Id Search
+          </label>
+          <div class="input-group">
+            <input type="text" class="form-control border-2" [(ngModel)]="productIdValue" 
+                   (keyup.enter)="onproductId()" placeholder="Type productId and press enter...">
+            <button class="btn btn-outline-primary" type="button" (click)="onproductId()">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Name Search Group -->
+        <div class="col-md-8">
+          <label class="form-label fw-bold text-primary small">
+            <i class="bi bi-search me-1"></i> SEARCH BY PRODUCT NAME
+          </label>
+          <div class="input-group">
+            <input type="text" class="form-control border-2" [(ngModel)]="searchText" 
+                   (keyup.enter)="onManualSearch()" placeholder="Type complete name and press enter...">
+            <button class="btn btn-primary px-4 fw-bold" type="button" (click)="onManualSearch()" [disabled]="loading">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+              {{ loading ? 'WAIT...' : 'SEARCH' }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Grid -->
+  <div class="row g-3">
+    <div class="col-xl-4 col-lg-6 col-md-6" *ngFor="let item of options">
+      <div class="card h-100 shadow-sm border-0 position-relative" 
+           [class.border-success]="item.isCustom"
+           [style.border]="item.isCustom ? '2px solid #198754' : 'none'">
+        
+        <div class="card-body pt-4">
+        <h6 class="fw-bold text-dark mb-1 d-flex justify-content-between align-items-center"
+    [title]="item.displayName">
+
+  <span class="text-truncate">{{ item.displayName }}</span>
+
+  <span class="text-muted">
+    ID: {{ item.productId }}
+  </span>
+
+</h6>
+
+          
+          <div class="d-flex justify-content-between small text-muted mb-2 border-bottom">
+            <span>Batch: <b>{{ item.batch }}</b></span>
+            <span>Unit Price: <b>{{ item.unitPrice }}</b></span>
+          </div>
+         <div class="d-flex justify-content-between small text-muted mb-3 border-bottom pb-2">
+          <span>
+              user:
+              <b style="color: rgba(255, 40, 12, 0.644); font-weight: bold;">{{ getUserLabel(item.user) }}</b>
+            </span>
+          </div>
+          <div class="mb-2">
+            <label class="small fw-bold text-secondary mb-1">Sale Price</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text bg-white">Rs</span>
+              <input type="number" class="form-control fw-bold text-primary" [(ngModel)]="item.salePrice">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="small fw-bold text-secondary mb-1">Sale Discount Rs</label>
+            <div class="input-group input-group-sm">
+              <input type="number" class="form-control" [(ngModel)]="item.saleDiscount">
+              <span class="input-group-text bg-white">Rs</span>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button class="btn btn-primary btn-sm fw-bold shadow-sm" (click)="savePrice(item)">
+              Update & Save
+            </button>
+            <button *ngIf="item.isCustom" class="btn btn-link btn-sm text-danger text-decoration-none" (click)="resetToOriginal(item)">
+              Reset to Original
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Label -->
+        <span *ngIf="item.isCustom" class="position-absolute top-0 end-0 bg-success text-white px-2 py-1 small rounded-start shadow-sm" style="font-size: 10px;">
+          SAVED
+        </span>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="col-12 text-center py-5" *ngIf="!loading && options.length === 0">
+      <div class="p-5 bg-white rounded shadow-sm border border-dashed">
+        <h5 class="text-muted">No products found</h5>
+        <p class="small text-secondary">Please search or scan to manage inventory pricing.</p>
+      </div>
+    </div>
+  </div>
+
+</div>

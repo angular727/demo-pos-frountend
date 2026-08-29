@@ -1,0 +1,66 @@
+
+
+<app-generic-table
+
+[apiEndpoint]="apiEndpoint"
+[columns]="columns"
+[extraParams]="extraParams"
+
+[tableId]="tableId"
+>
+</app-generic-table>
+
+
+<!-- <p>poduct-profit works!</p>
+
+<div class="container">
+  <div class="row">
+    <div class="mt-2 col-md-3">
+      <ng-select
+  
+        placeholder="Search by Product Name"
+        id="searchByName"
+        [items]="options"
+        (change)="onProductSelect($event)"
+        bindLabel="name"
+   
+        (search)="onSearch($event)"
+        
+        required
+      >
+      </ng-select>
+  
+  </div>
+    <div class="col-md-9">
+      <app-search [arrayObj]="fields" [collectionType]="apiEPoint"  (searchQuery)="searchQuery($event)"></app-search>
+    </div>
+  </div> 
+   
+  <ng-container *ngIf="loading"> <app-main-loader></app-main-loader> </ng-container>
+  
+  <div class="card" *ngIf="!loading" >
+    <div class="table-responsive fixTableHead">
+    <table class="table table-bordered table-hover shadow" id="product-table">
+      <thead class="thead-dark">
+      <tr>
+        <th>Product Name</th>
+        <th>Product Description</th>
+      
+        <th>Profit</th>
+        <th>View</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let product of products">
+        <td>{{product.productDetails.name}}</td>
+        <td>{{product.productDetails.description}}</td>
+    
+        <td>{{product.totalProfit}}</td>
+        <td><button class="btn btn-secondary btn-sm" (click)="saleDetail(product)">View Details</button></td>
+      </tr>
+    </tbody>
+    </table>
+  </div>
+    </div>
+    </div>
+   -->

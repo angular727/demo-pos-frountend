@@ -1,0 +1,79 @@
+
+
+
+
+  
+
+
+
+  <div class="container rounded shadow calendar-bg" >
+    <div class="card" *ngIf="calendar.length==0">
+   
+      <div class="card-body" *ngFor="let skeletonCell of loaderRows">
+        <div class="row" class="skeleton-row"  >
+          <div class="col-sm-2 skeleton-cell gt-2"  *ngFor="let skeletonCell of loaderCells">
+            <div class=""> </div>
+          </div>
+        </div>
+       
+  
+      </div>
+    </div>
+    <ng-container *ngIf="calendar.length>0"> 
+    <div class="row mt-3 p-3" >
+      <div class="d-flex justify-content-between">
+        <div>
+          <button class="btn btn-primary btn-sm" (click)="changeMonth(-1)"><i class="bi bi-caret-left"></i></button>
+        </div>
+        <div class="text-center">
+          <span class="h5 fw-bold px-3 mt-5 mx-5 text-dark">{{ monthNames[currentMonth] }} {{ currentYear }}</span>
+        </div>
+        <div>
+          <button class="btn btn-primary btn-sm" (click)="changeMonth(1)"><i class="bi bi-caret-right"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <table class="table table-bordered table-responsive-sm">
+          <thead class="thead-light">
+            <tr>
+              <th>Sun</th>
+              <th>Mon</th>
+              <th>Tue</th>
+              <th>Wed</th>
+              <th>Thu</th>
+              <th>Fri</th>
+              <th>Sat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let week of calendar">
+              <td *ngFor="let day of week" [ngClass]="{'table-active': isCurrentDay(day), 'current-month': isCurrentMonth(day)}" >
+                <div class="date">{{ day.date }}</div>
+ 
+                <div class="row mt-5 d-flex flex-column">
+                  <div class="col-auto align-self-start">
+                  <button class="btn btn-success btn-sm " type="button" *ngIf="day.sales !== undefined" (click)="saleClick(day)"><i class="bi bi-currency-dollar align-middle"></i>SL: {{ day.sales }}</button>
+                  </div>
+                  <div class="col-auto align-self-start">
+                  <button class="btn btn-warning btn-sm " type="button"*ngIf="day.transaction !== undefined" (click)="transionClick(day)"><i class="bi bi-cash align-middle"></i>TR: {{ day.transaction }}</button>
+                  </div>
+
+                  <div class="col-auto align-self-start">
+                  <button class="btn btn-info btn-sm " type="button"*ngIf="day.tasks !== undefined"  (click)="taskClick(day)"><i class="bi bi-list-task align-middle"></i>TK: {{ day.tasks }}</button>
+                  </div>
+                </div>
+     
+
+
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="fw-bold text-dark">{{ currentDateTime | date:' EEEE, MMMM d, y' }}</p>
+      </div>
+    </div>
+    </ng-container>
+  </div>
+  
