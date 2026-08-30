@@ -1,3 +1,13 @@
+// Branch = jis user/branch ne record banaya. Backend ab 'user' ko populate karta hai
+// (name/shopName/username), isliye yahan koi hardcoded id nahi chahiye.
+const branchName = (row: any): string => {
+    const u = row?.user;
+    if (u && typeof u === 'object') {
+        return u.shopName || u.name || u.username || '-';
+    }
+    return '-';
+};
+
 export const ProductColumns = [
     { order: 1, header: 'Product Urdu Name', field: 'ProductsNameurdu', searchable: true, width: '10%' },
     { order: 1, header: 'Product Name', field: 'name', searchable: true, width: '10%' },
@@ -89,12 +99,7 @@ export const InventoryCoulumns = [
         field: 'user',
         searchable: true,
         type: 'rowFormat',
-        format: (row: any) => {
-            if (row.user === '6903399d36c9d4161f3138e1') return 'IBGS';
-            if (row.user === '6979e305da5ed118ab9fb0d9') return 'IB_Traders';
-            if (row.user === '6974988efbe21cf122fc1d2c') return 'Ilahi Baksh & Son`s';
-            return row.user || '-';
-        }
+        format: (row: any) => branchName(row)
     },
 ];
 export const StockReportColumns = [
@@ -177,12 +182,7 @@ export const PurchaseList = [
         field: 'user',
         searchable: true,
         type: 'rowFormat',
-        format: (row: any) => {
-            if (row.user === '6903399d36c9d4161f3138e1') return 'IBGS';
-            if (row.user === '6979e305da5ed118ab9fb0d9') return 'IB_Traders';
-            if (row.user === '6974988efbe21cf122fc1d2c') return 'Ilahi Baksh & Son`s';
-            return row.user || '-';
-        }
+        format: (row: any) => branchName(row)
     },
     { order: 3, header: 'Products', field: 'itemDetails.productName', searchable: true, type: 'array', },
     { order: 4, header: 'Purchase Date', field: 'purchaseDate', type: 'date', searchable: false },
