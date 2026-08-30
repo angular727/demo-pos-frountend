@@ -27,7 +27,8 @@ bazel-out/
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# ---- logs / junk ----
+# ---- backups / logs / junk ----
+*.bak
 *.log
 npm-debug.log*
 yarn-error.log*
