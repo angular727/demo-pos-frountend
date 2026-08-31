@@ -98,7 +98,7 @@ generatePDF(): void {
           stack: [
             { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1 }] },
             { 
-              text: 'Khanpur Road, Rahim Yar Khan Tel: +92 3338477881',
+              text: 'Khanpur Road, Rahim Yar Khan Tel: 030012334567',
               alignment: 'center',
               margin: [0, 10, 0, 0]
             },
@@ -122,7 +122,7 @@ generatePDF(): void {
           {
             width: '*',
             stack: [
-              { text: 'Alfalah Dental Lab & Supply', style: 'header' },
+              { text: 'Demo Grocery Store', style: 'header' },
               { text: 'Quality You Can Trust', style: 'subheader' }
             ],
             alignment: 'center'

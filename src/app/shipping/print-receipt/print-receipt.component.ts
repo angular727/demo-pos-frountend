@@ -73,7 +73,7 @@ export class PrintReceiptComponent implements OnInit {
     if (this.includeDetails && this.selectedOptions.length > 2) {
       this.selectedOptions = this.selectedOptions.slice(0, 3); 
       this.selectedOptions.pop(); 
-      alert('Only 2 selections allowed when the "Without Alfalah" checkbox is checked.');
+      alert('Only 2 selections allowed when the "Without Demo" checkbox is checked.');
 
     }
   }
@@ -81,7 +81,7 @@ export class PrintReceiptComponent implements OnInit {
   onCheckboxChange(): void {
     if (this.includeDetails && this.selectedOptions.length > 2) {
       this.selectedOptions = this.selectedOptions.slice(0, 2); 
-      alert('Only 2 selections allowed when the "Without Alfalah" checkbox is checked.');
+      alert('Only 2 selections allowed when the "Without Demo" checkbox is checked.');
     }
   }
 }

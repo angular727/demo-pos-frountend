@@ -31,7 +31,7 @@ export class StockAdjustmentComponent implements OnInit {
     { id: 'loss', name: 'Loss' },
     { id: 'correction', name: 'Correction' },
     { id: 'return', name: 'Return to Supplier' },
-    { id: 'Ilahi-Bakhsh', name: 'Ilahi-Bakhsh General Store' }
+    { id: 'Demo', name: 'Demo General Store' }
   ];
 
   constructor(private fb: FormBuilder, private genericService: GenericService,

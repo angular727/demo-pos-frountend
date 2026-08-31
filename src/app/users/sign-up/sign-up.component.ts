@@ -205,7 +205,7 @@ onSubmit() {
 
     changeUserRole() {
    const userId = "6974988efbe21cf122fc1d2c";
-   const payload = {  name:"Ilahi Baksh & Son's"};
+   const payload = {  name:'Demo'};
    console.log("Updating user role with payload:", payload , userId);
    this.authService.updateUser(userId, payload).subscribe({
     next: (res) => {

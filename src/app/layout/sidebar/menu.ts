@@ -308,7 +308,7 @@ export const Menu: MenuItem[] = [
   {
     id: 5,
     icon: 'bi-people',
-    text: 'Ilahi Bakhsh',
+    text: 'Demo',
     children: [
       // {
       //   id: 51,

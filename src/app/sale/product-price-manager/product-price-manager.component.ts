@@ -155,7 +155,7 @@ savePrice(product: any) {
   getUserLabel(userId: string): string {
   const userMap: any = {
     '6903399d36c9d4161f3138e1': 'IBGS',
-    '6974988efbe21cf122fc1d2c': "Ilahi Baksh & Son's",
+    '6974988efbe21cf122fc1d2c': 'Demo',
     '6974dda2b62fe6780e7e1a07': 'Test',
     '6979e305da5ed118ab9fb0d9': 'IB _Traders',
 

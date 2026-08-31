@@ -378,8 +378,8 @@ export class UrduInvoicePdfService { // Class ka naam aapki file ke mutabiq
           columns: [
             { width: 50, image: this.logoConvertedToBase64, fit: [40, 40], alignment: 'left' },
             { width: '*', stack: [
-                { text: 'Ilahi-Bakhsh Grocery Store', fontSize: 11, bold: true, alignment: 'center' },
-                { text: 'WhatsApp: 03078113348 | 03032845756', fontSize: 8, bold: true, alignment: 'center', margin: [0, 2, 0, 5] }
+                { text: 'Demo Grocery Store', fontSize: 11, bold: true, alignment: 'center' },
+                { text: 'WhatsApp: 030012334567', fontSize: 8, bold: true, alignment: 'center', margin: [0, 2, 0, 5] }
               ], margin: [0, 2, 0, 0] }
           ], columnGap: 4, margin: [0, 0, 0, 4]
         },

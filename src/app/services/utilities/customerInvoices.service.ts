@@ -107,7 +107,7 @@ export class CustomerInvoicePdfService {
 
     // Main header
     content.push({
-      text: 'AL-FALAH DENTAL LAB',
+      text: 'DEMO GROCERY STORE',
       style: 'mainHeader',
       alignment: 'center',
       margin: [0, 0, 0, 5]

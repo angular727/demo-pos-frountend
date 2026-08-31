@@ -14,11 +14,11 @@ export class PrintViewComponent implements OnInit {
   includeDetails: boolean =false
     constructor() { }
     myAddress:any= {
-      name:'M.IMRAN',
-      ownerName: 'AL-FALAH DENTAL LAB',
-      address: 'NEAR PUBJAB COLLEGE',
+      name:'ADMINISTRATOR',
+      ownerName: 'DEMO GROCERY STORE',
+      address: 'MAIN BAZAAR',
       address1: 'KHANPUR ROAD',
-      phone: '03008774667',
+      phone: '030012334567',
       city: 'RAHIM YAR KHAN'
       }
   numberOfPrints = [];

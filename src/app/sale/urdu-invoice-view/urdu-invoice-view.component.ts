@@ -21,8 +21,8 @@ export class UrduInvoiceViewComponent implements OnInit {
   private readonly IB_TRADERS_USER_ID = '6979e305da5ed118ab9fb0d9';
   get shopNameUrdu(): string {
     return this.invoiceData?.user === this.IB_TRADERS_USER_ID
-      ? 'الہی بخش ٹریڈرز'
-      : 'الہی بخش گروسری اسٹور';
+      ? 'ڈیمو ٹریڈرز'
+      : 'ڈیمو گروسری اسٹور';
   }
 
   constructor(
@@ -208,8 +208,8 @@ async shareWhatsAppMessage(): Promise<void> {
 
   // 3. Professional Message Design (No Emojis)
   const message = `
-*ILAHI BAKHSH GROCERY STORE*
-0303-2845756 | 0307-8113348
+*DEMO GROCERY STORE*
+030012334567
 ------------------------------------------
 *OFFICIAL DIGITAL RECEIPT*
 ------------------------------------------
